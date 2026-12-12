@@ -1,4 +1,5 @@
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
+import { SUPABASE_KEY, SUPABASE_URL } from "./env";
 
 /**
  * Supabase client ANONIM (tanpa session), untuk halaman PUBLIK:
@@ -14,8 +15,8 @@ import { createClient as createSupabaseClient } from "@supabase/supabase-js";
  */
 export function createPublicClient() {
   return createSupabaseClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    SUPABASE_URL,
+    SUPABASE_KEY,
     { auth: { persistSession: false, autoRefreshToken: false } },
   );
 }
