@@ -112,7 +112,7 @@ Pengunjung publik (kandidat, tanpa login) hanya diizinkan membaca lowongan berst
 
 - **Klien:** browser HR (dashboard) dan kandidat (halaman publik).
 - **Server aplikasi:** VM _(provider/region)_, Nginx sebagai reverse proxy, PM2 menjalankan Next.js.
-- **Backend-as-a-Service:** Supabase (region Singapura): PostgreSQL, Auth, RLS.
+- **Backend-as-a-Service:** Supabase (berjalan di atas AWS, region `ap-south-1` Mumbai, paket Free/Nano): PostgreSQL, Auth, RLS.
 
 ### 3.1 Skema Basis Data
 
