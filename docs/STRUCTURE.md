@@ -20,14 +20,14 @@ hire_flow/
 │   ├── dashboard/                # Area HR, WAJIB LOGIN (dilindungi proxy.ts)
 │   │   ├── layout.tsx            #   [Anggota 1] Header: menu, nama user & company, tombol keluar
 │   │   ├── page.tsx              #   /dashboard. [Anggota 4] ganti dengan statistik
-│   │   ├── jobs/                 #   [Anggota 2] CRUD lowongan (belum dibuat)
-│   │   │                         #     page.tsx (daftar), new/page.tsx, [id]/edit/page.tsx
+│   │   ├── jobs/                 #   [Anggota 2] CRUD lowongan
+│   │   │                         #     page.tsx (daftar), new/page.tsx, [id]/edit/page.tsx, actions.ts
 │   │   └── applications/         #   [Anggota 3] daftar kandidat + ganti status (belum dibuat)
 │   │                             #     atau dashboard/jobs/[id]/applications/page.tsx
 │   │
-│   └── jobs/                     # Halaman PUBLIK, tanpa login (belum dibuat)
+│   └── jobs/                     # Halaman PUBLIK, tanpa login
 │       ├── page.tsx              #   [Anggota 2] /jobs, daftar lowongan open
-│       └── [id]/page.tsx         #   [Anggota 2/3] detail lowongan + form lamaran
+│       └── [id]/page.tsx         #   [Anggota 2] detail lowongan, tempat form lamaran [Anggota 3]
 │
 ├── components/                   # Komponen UI yang dipakai ulang
 │   ├── form.tsx                  #   Field, SubmitButton, FormAlert

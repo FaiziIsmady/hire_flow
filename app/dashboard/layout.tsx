@@ -6,7 +6,7 @@ import { requireProfile } from "@/lib/auth";
 // Menu dashboard. Anggota lain: tambahkan item di sini saat halamannya jadi.
 const NAV = [
   { href: "/dashboard", label: "Dashboard" },
-  // { href: "/dashboard/jobs", label: "Lowongan" },        // Anggota 2
+  { href: "/dashboard/jobs", label: "Lowongan" },
   // { href: "/dashboard/applications", label: "Pelamar" }, // Anggota 3
 ];
 
@@ -18,7 +18,7 @@ export default function DashboardLayout({
   return (
     <div className="flex flex-1 flex-col">
       <header className="border-b border-zinc-200 bg-white">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-3">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-3">
           <div className="flex items-center gap-6">
             <Link href="/dashboard" className="font-bold text-indigo-600">
               HireFlow Lite

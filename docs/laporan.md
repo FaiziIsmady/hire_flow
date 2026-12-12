@@ -153,11 +153,21 @@ companies (id, name, created_at)
 
 **Header dashboard** menampilkan nama pengguna dan nama perusahaan yang sedang aktif, sehingga HR selalu tahu sedang bekerja di tenant mana.
 
-### 4.2 Manajemen Lowongan 📝 (Anggota 2)
-_Isi: daftar lowongan, tambah, edit, hapus, ubah status Open/Closed. Jelaskan bahwa lowongan Closed tidak tampil di halaman publik._
+### 4.2 Manajemen Lowongan
 
-### 4.3 Halaman Lowongan Publik 📝 (Anggota 2)
-_Isi: siapa pun tanpa login bisa melihat lowongan Open dari semua perusahaan beserta nama perusahaannya._
+Tim HR menggunakan menu **Lowongan** (`/dashboard/jobs`) untuk mengelola posisi yang dibuka oleh perusahaannya. Daftar menampilkan judul, status, dan tanggal pembuatan tiap lowongan.
+
+1. Setelah masuk, HR memilih **Tambah lowongan**, mengisi judul dan deskripsi, memilih status **Open** atau **Closed**, lalu menyimpan data.
+2. HR memilih **Edit** untuk memperbarui judul, deskripsi, atau status. Status juga dapat diubah langsung dari daftar melalui tombol **Tutup** atau **Buka kembali**.
+3. HR memilih **Hapus** dan menyetujui konfirmasi untuk menghapus lowongan beserta data lamaran terkait. Jika rekrutmen selesai dan riwayat lamaran perlu disimpan, HR dapat menutup lowongan.
+
+PostgreSQL mengisi `company_id` berdasarkan sesi saat lowongan dibuat. Aturan Row Level Security membatasi akses baca dan perubahan di dashboard pada lowongan milik perusahaan yang sedang masuk. Lowongan berstatus **Closed** tetap muncul di dashboard perusahaan dan disembunyikan dari daftar serta halaman detail publik. Tampilan daftar dan formulir ditunjukkan pada gambar 7 dan 8 di Bab 5.
+
+### 4.3 Halaman Lowongan Publik
+
+Calon pelamar dapat membuka `/jobs` melalui tautan **Lihat lowongan** di halaman utama tanpa membuat akun. Daftar menampilkan lowongan **Open** dari berbagai perusahaan, beserta nama perusahaan, ringkasan deskripsi, dan tanggal pembuatan. Tampilan daftar ditunjukkan pada gambar 9 di Bab 5.
+
+Calon pelamar memilih **Lihat detail** untuk membaca deskripsi lengkap di `/jobs/[id]`. Jika HR menutup atau menghapus lowongan, halaman detail tersebut menampilkan pemberitahuan bahwa lowongan sudah tidak tersedia. Modul lamaran menggunakan halaman detail ini untuk menampilkan formulir pengajuan lamaran pada lowongan yang masih terbuka.
 
 ### 4.4 Formulir Lamaran 📝 (Anggota 3)
 _Isi: kandidat mengisi nama, email, no. HP, link CV tanpa perlu akun. Lamaran otomatis masuk ke perusahaan pemilik lowongan dengan status Applied._
