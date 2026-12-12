@@ -14,8 +14,8 @@ _Terakhir diperbarui: 12 Des 2026 (Anggota 2)_
 | Helper `getCurrentCompanyId()` dll | Anggota 1 | ✅ Selesai (`lib/auth.ts`) |
 | Project Supabase tim + migrasi + seed | Anggota 1 | ✅ Selesai (region `ap-south-1` Mumbai) |
 | Laporan bab 1, 2, 4.1, 7 | Anggota 1 | ✅ Selesai (`docs/laporan.md`) |
-| CRUD lowongan | Anggota 2 | ✅ Diimplementasikan |
-| Halaman publik `/jobs` | Anggota 2 | ✅ Diimplementasikan |
+| CRUD lowongan | Anggota 2 | ✅ Selesai & diuji |
+| Halaman publik `/jobs` | Anggota 2 | ✅ Selesai & diuji |
 | Laporan bab 4.2 dan 4.3 | Anggota 2 | ✅ Selesai (`docs/laporan.md`) |
 | Form lamaran | Anggota 3 | ⬜ Belum |
 | Daftar kandidat + ganti status | Anggota 3 | ⬜ Belum |
@@ -35,31 +35,31 @@ _Terakhir diperbarui: 12 Des 2026 (Anggota 2)_
 
 **Database sudah siap. Jangan jalankan ulang migrasi/seed** kecuali disepakati (seed akan mereset data demo).
 
-**Tidak perlu hardcode `company_id`.** Query biasa saja: RLS otomatis hanya mengembalikan data perusahaan yang login. Saat insert lowongan, `company_id` terisi otomatis.
+**Tidak perlu hardcode `company_id`.** Saat insert lowongan, `company_id` terisi otomatis. Gunakan ID perusahaan dari sesi untuk statistik lowongan karena katalog HR mencakup semua perusahaan.
 
 ---
 
 ## To-do Anggota 2: Lowongan
 
-**Target:** HR bisa mengelola lowongan perusahaannya; publik bisa melihat lowongan yang Open.
+**Target:** HR melihat katalog lintas perusahaan dan mengelola lowongan perusahaannya. Publik dapat melihat lowongan yang Open.
 
 ### Kode
-- [x] `app/dashboard/jobs/page.tsx`: tabel lowongan (judul, status, tanggal dibuat) + tombol **Tambah**, **Edit**, **Hapus**.
+- [x] `app/dashboard/jobs/page.tsx`: tabel seluruh lowongan (judul, perusahaan, status, tanggal dibuat), tautan detail, serta aksi pengelolaan untuk perusahaan pemilik.
 - [x] `app/dashboard/jobs/new/page.tsx` dan `app/dashboard/jobs/[id]/edit/page.tsx`: form judul, deskripsi, dan status.
 - [x] `app/dashboard/jobs/actions.ts`: Server Action `saveJob` (tambah dan edit), `deleteJob`, dan `toggleJobStatus`.
 - [x] `app/jobs/page.tsx`: daftar lowongan Open dan nama perusahaan, dengan tautan ke `/jobs/[id]`.
 - [x] Menu **Lowongan** di dashboard dan tautan **Lihat halaman publik** ke `/jobs`.
 
 ### Selesai kalau
-- [ ] Login PT Maju Jaya → lihat 3 lowongan; tambah 1 → jadi 4; edit & hapus berfungsi.
-- [ ] Login CV Sinar Abadi → lowongan PT Maju Jaya **tidak** terlihat.
-- [ ] Ubah lowongan ke Closed → hilang dari `/jobs`.
-- [ ] `/jobs` bisa dibuka tanpa login.
+- [x] Login PT Maju Jaya → lihat 3 lowongan; tambah 1 → jadi 4; edit & hapus berfungsi.
+- [x] Uji RLS lokal: akun kedua perusahaan bisa membaca katalog semua lowongan, dan perubahan lintas perusahaan ditolak.
+- [x] Lowongan Closed hilang dari `/jobs` dan halaman detailnya tidak tersedia. Keduanya kembali tersedia setelah lowongan dibuka.
+- [x] `/jobs` bisa dibuka tanpa login.
 
 ### Laporan
 - [x] Bab 4.2 dan 4.3 di `docs/laporan.md`.
 - [ ] Koordinasi penulisan bab 4 dengan anggota lain.
-- [ ] Screenshot no. 7–9 (lihat tabel bab 5).
+- [x] Screenshot no. 7–9 di `docs/screenshots/`, ditampilkan pada Bab 5 laporan.
 
 ---
 
@@ -124,7 +124,7 @@ Dropdown sederhana tanpa tombol simpan: `<select name="status" defaultValue={app
 
 ### Kode
 - [ ] Ganti isi `DashboardContent` di `app/dashboard/page.tsx` (pertahankan `<Suspense>` & `requireProfile()`):
-  - lowongan aktif: `supabase.from("jobs").select("id", { count: "exact", head: true }).eq("status", "open")`
+  - lowongan aktif: `supabase.from("jobs").select("id", { count: "exact", head: true }).eq("company_id", companyId).eq("status", "open")`
   - total pelamar: `supabase.from("applications").select("id", { count: "exact", head: true })`
   - per status: query yang sama + `.eq("status", "applied" | "interview" | "accepted" | "rejected")` (jalankan paralel dengan `Promise.all`)
 - [ ] Boleh hapus kotak "Info sesi" kalau sudah tidak perlu.
@@ -191,3 +191,4 @@ Buka port 80 (dan 443 kalau pakai HTTPS) di firewall/security group VM.
 - **12 Des 2026** (Anggota 1): fondasi auth & multi-tenant di branch `feature/auth`: Supabase client, skema + RLS + seed, register/login/logout, proxy, helper, dashboard placeholder, dokumentasi.
 - **12 Des 2026** (Anggota 1): project Supabase tim dibuat (region `ap-south-1` Mumbai), migrasi + seed dijalankan, konfirmasi email OFF. RLS diuji lewat API: publik hanya melihat 4 lowongan open & tidak bisa membaca lamaran; PT Maju Jaya 3 lowongan/5 pelamar; CV Sinar Abadi 2 lowongan/3 pelamar; edit lintas perusahaan ditolak.
 - **12 Des 2026** (Anggota 1): uji manual di browser lulus: login kedua akun demo, registrasi perusahaan baru (dashboard kosong), logout, `/dashboard` tanpa login diarahkan ke `/login`.
+- **12 Des 2026** (Anggota 2): CRUD lowongan, daftar dan detail publik, Bab 4.2–4.3, serta screenshot 7–9 selesai. Build produksi, lint, dan pengujian browser dengan dua akun demo lulus.

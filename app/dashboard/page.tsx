@@ -19,10 +19,8 @@ async function DashboardContent() {
   const user = await getCurrentUser();
   const supabase = await createClient();
 
-  // Tidak ada filter company_id di sini: RLS di database yang membatasi
-  // hasilnya hanya untuk company user yang login.
   const [jobs, applications] = await Promise.all([
-    supabase.from("jobs").select("id", { count: "exact", head: true }),
+    supabase.from("jobs").select("id", { count: "exact", head: true }).eq("company_id", profile.company_id),
     supabase.from("applications").select("id", { count: "exact", head: true }),
   ]);
 

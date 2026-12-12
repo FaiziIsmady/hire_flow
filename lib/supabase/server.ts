@@ -1,4 +1,5 @@
 import { createServerClient } from "@supabase/ssr";
+import { io } from "next/cache";
 import { cookies } from "next/headers";
 import { SUPABASE_KEY, SUPABASE_URL } from "./env";
 
@@ -11,6 +12,8 @@ import { SUPABASE_KEY, SUPABASE_URL } from "./env";
  */
 export async function createClient() {
   const cookieStore = await cookies();
+  // Supabase membaca waktu saat memeriksa sesi. Jalankan setelah prerender.
+  await io();
 
   return createServerClient(
     SUPABASE_URL,

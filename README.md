@@ -1,6 +1,6 @@
 # HireFlow Lite
 
-Aplikasi **SaaS rekrutmen multi-tenant** sederhana: perusahaan membuka lowongan → kandidat melamar → HR mengganti status lamaran. Setiap perusahaan (tenant) hanya bisa melihat datanya sendiri.
+Aplikasi **SaaS rekrutmen multi-tenant** sederhana: perusahaan membuka lowongan → kandidat melamar → HR mengganti status lamaran. HR dapat melihat katalog lowongan lintas perusahaan, mengelola lowongan perusahaannya, dan mengakses data kandidat perusahaannya.
 
 **Stack:** Next.js 16 (App Router, TypeScript, Tailwind CSS) + Supabase (PostgreSQL, Auth, Row Level Security; region `ap-south-1` Mumbai). Deploy ke VM sendiri (Node.js + PM2 + Nginx).
 
@@ -37,9 +37,10 @@ Buka http://localhost:3000.
 Tidak perlu install Supabase CLI. Cukup lewat dashboard:
 
 1. Buka Supabase Dashboard → **SQL Editor** → **New query**.
-2. Paste seluruh isi `supabase/migrations/0001_init.sql` → **Run**.
-3. (Opsional, untuk demo) paste isi `supabase/seed.sql` → **Run**.
-4. Pastikan **Authentication → Sign In / Providers → Email → Confirm email** dalam keadaan **OFF**, supaya registrasi langsung bisa login.
+2. Untuk project baru, jalankan `supabase/migrations/0001_init.sql` terlebih dahulu.
+3. Jalankan [`20261212125830_hr_reads_all_jobs.sql`](supabase/migrations/20261212125830_hr_reads_all_jobs.sql) agar HR dapat membaca seluruh lowongan. Project yang sudah memiliki skema awal cukup menjalankan file ini.
+4. Untuk demo di project baru, `supabase/seed.sql` dapat dijalankan secara opsional.
+5. Pastikan **Authentication → Sign In / Providers → Email → Confirm email** dalam keadaan **OFF**, supaya registrasi langsung bisa login.
 
 Seed membuat 2 akun demo (password sama: `password123`):
 
@@ -48,7 +49,7 @@ Seed membuat 2 akun demo (password sama: `password123`):
 | `admin@majujaya.test` | PT Maju Jaya (3 lowongan, 5 pelamar) |
 | `admin@sinarabadi.test` | CV Sinar Abadi (2 lowongan, 3 pelamar) |
 
-Login bergantian dengan dua akun ini untuk membuktikan isolasi data.
+Login bergantian untuk memeriksa bahwa kedua akun bisa membaca katalog yang sama, sedangkan aksi pengelolaan dan data kandidat mengikuti perusahaan aktif.
 
 > Mengubah skema? Buat file migrasi **baru** (mis. `0002_tambah_kolom.sql`), jangan edit `0001_init.sql` yang sudah dijalankan. Kabari tim, lalu jalankan di SQL Editor.
 
@@ -79,17 +80,19 @@ const companyId2 = await requireCompanyId();   // string, redirect ke /login kal
 
 ### 4. Contoh pemakaian
 
-**Membaca data di dashboard (Anggota 2/3/4):**
+**Membaca lowongan untuk statistik perusahaan (Anggota 4):**
 
 ```tsx
 import { createClient } from "@/lib/supabase/server";
+import { requireCompanyId } from "@/lib/auth";
 
+const companyId = await requireCompanyId();
 const supabase = await createClient();
 const { data: jobs } = await supabase
   .from("jobs")
   .select("*")
+  .eq("company_id", companyId)
   .order("created_at", { ascending: false });
-// RLS otomatis hanya mengembalikan jobs milik company user yang login.
 ```
 
 **Membuat lowongan (Server Action, Anggota 2):**

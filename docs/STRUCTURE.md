@@ -20,8 +20,8 @@ hire_flow/
 │   ├── dashboard/                # Area HR, WAJIB LOGIN (dilindungi proxy.ts)
 │   │   ├── layout.tsx            #   [Anggota 1] Header: menu, nama user & company, tombol keluar
 │   │   ├── page.tsx              #   /dashboard. [Anggota 4] ganti dengan statistik
-│   │   ├── jobs/                 #   [Anggota 2] CRUD lowongan
-│   │   │                         #     page.tsx (daftar), new/page.tsx, [id]/edit/page.tsx, actions.ts
+│   │   ├── jobs/                 #   [Anggota 2] Katalog dan pengelolaan lowongan
+│   │   │                         #     page.tsx (daftar), [id]/page.tsx (detail), new/, [id]/edit/, actions.ts
 │   │   └── applications/         #   [Anggota 3] daftar kandidat + ganti status (belum dibuat)
 │   │                             #     atau dashboard/jobs/[id]/applications/page.tsx
 │   │
@@ -46,7 +46,8 @@ hire_flow/
 │
 ├── supabase/
 │   ├── migrations/
-│   │   └── 0001_init.sql         #   Skema tabel, fungsi, trigger, RLS
+│   │   ├── 0001_init.sql         #   Skema tabel, fungsi, trigger, RLS
+│   │   └── 20261212125830_hr_reads_all_jobs.sql # Akses baca katalog untuk HR
 │   └── seed.sql                  #   Data demo 2 perusahaan
 │
 ├── docs/

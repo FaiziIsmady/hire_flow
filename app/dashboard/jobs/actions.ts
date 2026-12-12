@@ -14,6 +14,7 @@ const NOT_FOUND = "Lowongan tidak ditemukan atau sudah dihapus.";
 function finish(id: string, result: "created" | "updated" | "deleted" | "opened" | "closed"): never {
   revalidatePath("/dashboard");
   revalidatePath("/dashboard/jobs");
+  revalidatePath(`/dashboard/jobs/${id}`);
   revalidatePath(`/dashboard/jobs/${id}/edit`);
   revalidatePath("/jobs");
   revalidatePath(`/jobs/${id}`);

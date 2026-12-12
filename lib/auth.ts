@@ -11,8 +11,7 @@ import type { Company, Profile } from "@/lib/types";
  * Contoh:
  *   const companyId = await requireCompanyId();
  *   const supabase = await createClient();
- *   const { data } = await supabase.from("jobs").select("*");
- *   // RLS otomatis hanya mengembalikan jobs milik companyId
+ *   const { data } = await supabase.from("jobs").select("*").eq("company_id", companyId);
  */
 
 export type CurrentProfile = Profile & { company: Company };
