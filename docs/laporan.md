@@ -39,7 +39,7 @@ Satu aplikasi dipakai bersama oleh banyak perusahaan, tetapi data setiap perusah
 
 Termasuk: registrasi perusahaan, login/logout, CRUD lowongan (Open/Closed), halaman lowongan publik, formulir lamaran (nama, email, no. HP, link CV), daftar kandidat per lowongan dengan perubahan status (Applied → Interview → Accepted/Rejected), dan dashboard ringkas.
 
-Tidak termasuk (pengembangan selanjutnya): upload file CV, profil perusahaan, status Draft, detail kandidat, pencarian/filter, tampilan kanban, tahap Screening, jadwal interview, catatan & penilaian, riwayat status, grafik per tahap, dan statistik per lowongan.
+Tidak termasuk (pengembangan selanjutnya): verifikasi email saat registrasi (dimatikan di prototipe; versi produksi memakai layanan email seperti Resend/SendGrid), upload file CV, profil perusahaan, status Draft, detail kandidat, pencarian/filter, tampilan kanban, tahap Screening, jadwal interview, catatan & penilaian, riwayat status, grafik per tahap, dan statistik per lowongan.
 
 ---
 
