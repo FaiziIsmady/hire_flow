@@ -26,7 +26,7 @@ Di sisi lain, membangun dan memelihara sistem rekrutmen sendiri (server, basis d
 
 > perusahaan membuka lowongan → kandidat melamar → HR mengelola status kandidat.
 
-Satu aplikasi dipakai bersama oleh banyak perusahaan, tetapi data setiap perusahaan tetap terpisah dan aman.
+Satu aplikasi dipakai bersama oleh banyak perusahaan. Katalog lowongan dapat dibaca lintas perusahaan, sedangkan data kandidat dan pengelolaan rekrutmen mengikuti perusahaan pemilik.
 
 ### 1.1 Tujuan
 
@@ -84,8 +84,8 @@ HireFlow Lite memakai pendekatan **ketiga** karena paling hemat biaya dan paling
 Kelemahan pendekatan ini adalah risiko data bocor antar-tenant bila ada query yang lupa memfilter `company_id`. Risiko tersebut ditangani dengan **Row Level Security (RLS)**:
 
 - Fungsi `get_my_company_id()` mengambil `company_id` user yang sedang login berdasarkan token autentikasinya.
-- Setiap tabel memiliki *policy* yang hanya mengizinkan akses ke baris dengan `company_id = get_my_company_id()`.
-- Karena aturan ini dijalankan oleh PostgreSQL sendiri, data tetap terisolasi walaupun ada kesalahan di kode aplikasi.
+- PostgreSQL membatasi data kandidat dan perubahan lowongan berdasarkan `company_id = get_my_company_id()`.
+- HR yang memiliki profil perusahaan dapat membaca katalog lintas perusahaan untuk melihat posisi dan statusnya.
 
 Pengunjung publik (kandidat, tanpa login) hanya diizinkan membaca lowongan berstatus *open* dan mengirim lamaran; mereka tidak dapat membaca data lamaran siapa pun.
 
@@ -153,11 +153,21 @@ companies (id, name, created_at)
 
 **Header dashboard** menampilkan nama pengguna dan nama perusahaan yang sedang aktif, sehingga HR selalu tahu sedang bekerja di tenant mana.
 
-### 4.2 Manajemen Lowongan 📝 (Anggota 2)
-_Isi: daftar lowongan, tambah, edit, hapus, ubah status Open/Closed. Jelaskan bahwa lowongan Closed tidak tampil di halaman publik._
+### 4.2 Manajemen Lowongan
 
-### 4.3 Halaman Lowongan Publik 📝 (Anggota 2)
-_Isi: siapa pun tanpa login bisa melihat lowongan Open dari semua perusahaan beserta nama perusahaannya._
+Tim HR menggunakan menu **Lowongan** (`/dashboard/jobs`) untuk melihat posisi dari seluruh perusahaan. Daftar menampilkan judul, nama perusahaan, status, dan tanggal pembuatan. Judul membuka deskripsi lengkap, termasuk pada lowongan **Closed**.
+
+1. Setelah masuk, HR memilih **Tambah lowongan**, mengisi judul dan deskripsi, memilih status **Open** atau **Closed**, lalu menyimpan data.
+2. HR memilih **Edit** untuk memperbarui judul, deskripsi, atau status. Status juga dapat diubah langsung dari daftar melalui tombol **Tutup** atau **Buka kembali**.
+3. HR memilih **Hapus** dan menyetujui konfirmasi untuk menghapus lowongan beserta data lamaran terkait. Jika rekrutmen selesai dan riwayat lamaran perlu disimpan, HR dapat menutup lowongan.
+
+PostgreSQL mengisi `company_id` berdasarkan sesi saat lowongan dibuat. Row Level Security membatasi perubahan dan penghapusan pada perusahaan pemilik. Lowongan **Closed** tersedia di katalog HR dan disembunyikan dari daftar serta detail publik. [Dokumentasi Row Level Security Supabase](https://supabase.com/docs/guides/database/postgres/row-level-security)
+
+### 4.3 Halaman Lowongan Publik
+
+Calon pelamar dapat membuka `/jobs` melalui tautan **Lihat lowongan** di halaman utama tanpa membuat akun. Daftar membaca lowongan **Open** langsung dari tabel `jobs` di Supabase dan menampilkan nama perusahaan, ringkasan deskripsi, serta tanggal pembuatan. Tampilan daftar ditunjukkan pada gambar 9 di Bab 5.
+
+Calon pelamar memilih **Lihat detail** untuk membaca deskripsi lengkap di `/jobs/[id]`. Jika HR menutup atau menghapus lowongan, halaman detail tersebut menampilkan pemberitahuan bahwa lowongan sudah tidak tersedia. Modul lamaran menggunakan halaman detail ini untuk menampilkan formulir pengajuan lamaran pada lowongan yang masih terbuka.
 
 ### 4.4 Formulir Lamaran 📝 (Anggota 3)
 _Isi: kandidat mengisi nama, email, no. HP, link CV tanpa perlu akun. Lamaran otomatis masuk ke perusahaan pemilik lowongan dengan status Applied._
@@ -189,6 +199,18 @@ _Isi: jumlah lowongan aktif, jumlah pelamar, jumlah per status; angka hanya untu
 | 11 | Daftar kandidat + dropdown status | Anggota 3 | `applications.png` |
 | 12 | Aplikasi berjalan di VM (URL/IP terlihat di address bar) | Anggota 4 | `deploy.png` |
 
+![Daftar lowongan pada dashboard HR PT Maju Jaya](screenshots/jobs-list.png)
+
+*Gambar 7. Daftar lowongan pada dashboard HR PT Maju Jaya.*
+
+![Formulir tambah lowongan dengan judul, deskripsi, dan status](screenshots/jobs-form.png)
+
+*Gambar 8. Formulir tambah lowongan dengan judul, deskripsi, dan status.*
+
+![Daftar lowongan terbuka dari beberapa perusahaan](screenshots/public-jobs.png)
+
+*Gambar 9. Daftar lowongan terbuka yang dapat diakses tanpa login.*
+
 ---
 
 ## 6. Pilihan Teknologi dan Alasannya 📝 TODO (Anggota 3, draf awal di bawah)
@@ -214,7 +236,7 @@ _Isi: jumlah lowongan aktif, jumlah pelamar, jumlah per status; angka hanya untu
 
 ## 7. Pengujian Isolasi Data ✅ (Anggota 1)
 
-Pengujian dilakukan langsung terhadap API Supabase (tanpa melalui tampilan aplikasi) untuk memastikan aturan RLS berlaku di tingkat basis data.
+Pengujian awal dilakukan langsung terhadap API Supabase sebelum katalog lintas perusahaan ditambahkan.
 
 | No | Skenario | Hasil yang diharapkan | Hasil |
 | --- | --- | --- | --- |
@@ -227,7 +249,19 @@ Pengujian dilakukan langsung terhadap API Supabase (tanpa melalui tampilan aplik
 | 7 | Membuka `/dashboard` tanpa login | Diarahkan ke `/login` | ✅ Sesuai |
 | 8 | Logout | Sesi terhapus, kembali ke `/login` | ✅ Sesuai |
 
-📝 _(Anggota 2–4: tambahkan pengujian fitur masing-masing, mis. lamaran ke lowongan closed ditolak.)_
+### 7.1 Pengujian Modul Lowongan
+
+Pengujian awal CRUD dilakukan melalui Chrome pada build produksi lokal yang terhubung ke Supabase tim. Dua akun demo mewakili PT Maju Jaya dan CV Sinar Abadi.
+
+| Skenario | Hasil |
+| --- | --- |
+| HR menambah dan mengedit lowongan uji | Perubahan tersimpan. Judul yang hanya berisi spasi ditolak. |
+| HR CV Sinar Abadi membuka dashboard dan alamat edit lowongan PT Maju Jaya | Dashboard menampilkan lowongan CV Sinar Abadi. Halaman edit PT Maju Jaya tidak bisa diakses. |
+| HR menutup dan membuka kembali lowongan | Daftar dan detail publik disembunyikan saat ditutup, lalu kembali tersedia setelah dibuka. |
+| HR membatalkan lalu mengonfirmasi penghapusan | Pembatalan mempertahankan lowongan. Konfirmasi menghapusnya dari dashboard dan halaman publik. |
+| Pengunjung tanpa akun membuka `/jobs` | Daftar menampilkan lowongan berstatus Open beserta nama perusahaannya. |
+
+Migrasi katalog lintas perusahaan diuji di PostgreSQL lokal menggunakan skema proyek dan dua akun perusahaan. Kedua akun dapat membaca seluruh lowongan, termasuk Closed. Percobaan untuk membuat lowongan atas nama perusahaan lain atau mengubah dan menghapus lowongan perusahaan lain ditolak. Akses lamaran tetap mengikuti perusahaan masing-masing.
 
 ---
 

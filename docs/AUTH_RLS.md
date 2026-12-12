@@ -4,7 +4,7 @@
 
 1. **Auth** (siapa kamu?) ditangani **Supabase Auth**: email + password, lalu browser menyimpan "kartu identitas" (token) di cookie.
 2. Setiap user terhubung ke **satu perusahaan** lewat tabel `profiles` (kolom `company_id`).
-3. **Row Level Security (RLS)** di PostgreSQL memastikan setiap query hanya mengembalikan baris yang `company_id`-nya sama dengan perusahaan user. Penjaganya ada di **database**, bukan hanya di kode aplikasi.
+3. **Row Level Security (RLS)** di PostgreSQL menjaga isolasi profil, kandidat, dan pengelolaan lowongan. Katalog lowongan dapat dibaca lintas perusahaan oleh HR.
 
 ## Analogi
 
@@ -58,23 +58,24 @@ Fungsi kunci:
 get_my_company_id()  =  select company_id from profiles where id = auth.uid()
 ```
 
-`auth.uid()` adalah ID user yang diambil dari token login. Contoh policy:
+`auth.uid()` adalah ID user yang diambil dari token login. Contoh kebijakan perubahan lowongan:
 
 ```sql
-create policy "Member membaca lowongan company sendiri"
-  on jobs for select to authenticated
-  using (company_id = get_my_company_id());
+create policy "Member mengubah lowongan company sendiri"
+  on jobs for update to authenticated
+  using (company_id = get_my_company_id())
+  with check (company_id = get_my_company_id());
 ```
 
-Artinya: saat aplikasi menjalankan `select * from jobs`, PostgreSQL diam-diam menambahkan `where company_id = <company user ini>`. Kode aplikasi bahkan tidak perlu menulis filter itu.
+PostgreSQL memeriksa perusahaan pemilik sebelum perubahan dan memeriksa kembali kepemilikan setelah perubahan. Untuk statistik perusahaan, aplikasi menambahkan filter `company_id` karena akun HR juga memiliki akses baca ke katalog lintas perusahaan.
 
 ### Ringkasan aturan akses
 
 | Tabel | User login (HR) | Pengunjung publik (tanpa login) |
 | --- | --- | --- |
-| companies | baca & ubah company sendiri | baca nama company yang punya lowongan open |
+| companies | baca company sendiri dan company yang memiliki lowongan, ubah company sendiri | baca nama company yang punya lowongan open |
 | profiles | baca rekan satu company, ubah profil sendiri | ✖ |
-| jobs | CRUD lowongan company sendiri | baca lowongan **open** saja |
+| jobs | lihat semua lowongan, kelola lowongan company sendiri | baca lowongan **open** saja |
 | applications | baca, ubah status, hapus lamaran company sendiri | **hanya boleh insert** (melamar) ke lowongan open; tidak bisa membaca |
 
 ### Pengaman tambahan
@@ -86,7 +87,7 @@ Artinya: saat aplikasi menjalankan `select * from jobs`, PostgreSQL diam-diam me
 ## Demo isolasi data (untuk video)
 
 1. Login sebagai `admin@majujaya.test` (password `password123`): dashboard menampilkan 3 lowongan, 5 pelamar.
-2. Logout, login sebagai `admin@sinarabadi.test`: hanya 2 lowongan, 3 pelamar. Data PT Maju Jaya tidak terlihat.
+2. Logout, login sebagai `admin@sinarabadi.test`: statistik menampilkan 2 lowongan dan 3 pelamar miliknya. Menu **Lowongan** menampilkan katalog lintas perusahaan dan tombol pengelolaan pada lowongan CV Sinar Abadi.
 3. Daftarkan perusahaan baru lewat `/register`: dashboard kosong (0 lowongan, 0 pelamar).
 4. (Opsional) Buka `/dashboard` di jendela incognito: otomatis diarahkan ke `/login`.
 
