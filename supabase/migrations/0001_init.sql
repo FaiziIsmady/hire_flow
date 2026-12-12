@@ -164,7 +164,25 @@ create trigger applications_set_defaults
 
 
 -- ---------------------------------------------------------------------
--- 4. ROW LEVEL SECURITY
+-- 4. HAK AKSES TABEL (GRANT)
+-- Izin dasar agar tabel bisa diakses lewat Data API. Ditulis eksplisit
+-- supaya tetap jalan walau opsi "Grant API access to new tables
+-- automatically" dimatikan. Siapa boleh melihat baris MANA tetap diatur RLS.
+-- ---------------------------------------------------------------------
+grant usage on schema public to anon, authenticated;
+
+grant select, update                 on public.companies    to authenticated;
+grant select, update                 on public.profiles     to authenticated;
+grant select, insert, update, delete on public.jobs         to authenticated;
+grant select, insert, update, delete on public.applications to authenticated;
+
+grant select on public.companies    to anon;
+grant select on public.jobs         to anon;
+grant insert on public.applications to anon;
+
+
+-- ---------------------------------------------------------------------
+-- 5. ROW LEVEL SECURITY
 -- Tanpa policy yang cocok, query otomatis ditolak / hasilnya kosong.
 -- ---------------------------------------------------------------------
 alter table public.companies    enable row level security;
