@@ -24,7 +24,7 @@ npm install
 cp .env.example .env.local   # Windows PowerShell: copy .env.example .env.local
 ```
 
-Isi `.env.local` dengan URL dan anon/publishable key dari project Supabase tim (minta ke Anggota 1, **jangan di-commit**, jangan dikirim ke grup publik). Lalu:
+Isi `.env.local` (`NEXT_PUBLIC_SUPABASE_URL` dan `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`) dari project Supabase tim (minta ke Anggota 1, **jangan di-commit**, jangan dikirim ke grup publik). Lalu:
 
 ```bash
 npm run dev
