@@ -130,35 +130,64 @@ companies (id, name, created_at)
 
 ---
 
-## 4. Fitur dan Penjelasan Aplikasi 📝 TODO (Anggota 2)
+## 4. Fitur dan Penjelasan Aplikasi 📝 TODO (Anggota 2 koordinasi, tiap anggota menulis fiturnya)
 
-### 4.1 Registrasi, Login, Logout ✅ (Anggota 1)
+> Format tiap fitur: **tujuan**, **siapa yang memakai** (HR / kandidat), **alur langkah demi langkah**, **aturan bisnis**, dan rujukan screenshot di bab 5.
 
-- **Registrasi perusahaan** (`/register`): membuat tenant baru + akun admin pertama.
-- **Login** (`/login`) dan **logout** (tombol "Keluar" di header dashboard).
-- Halaman `/dashboard/*` hanya bisa diakses setelah login.
-- Data yang terlihat di dashboard hanya milik perusahaan user tersebut.
+### 4.1 Registrasi Perusahaan, Login, Logout ✅ (Anggota 1)
+
+**Registrasi perusahaan** (`/register`, dipakai calon pelanggan/HR)
+1. Pengguna mengisi nama perusahaan, nama lengkap, email, dan password (minimal 6 karakter).
+2. Sistem membuat akun login, perusahaan (tenant) baru, dan profil admin pertama sekaligus.
+3. Pengguna langsung diarahkan ke dashboard perusahaannya yang masih kosong.
+4. Email yang sudah terdaftar ditolak dengan pesan "Email sudah terdaftar".
+
+**Login** (`/login`)
+1. Pengguna memasukkan email dan password.
+2. Bila benar, sesi disimpan di cookie dan pengguna diarahkan ke dashboard; bila salah, muncul pesan "Email atau password salah".
+3. Pengguna yang sudah login dan membuka `/login` atau `/register` otomatis diarahkan ke dashboard.
+
+**Logout**: tombol **Keluar** di pojok kanan atas dashboard menghapus sesi dan kembali ke `/login`.
+
+**Proteksi halaman**: semua halaman `/dashboard/...` hanya bisa dibuka setelah login. Pengunjung yang belum login diarahkan ke `/login`, lalu dikembalikan ke halaman tujuan setelah berhasil login.
+
+**Header dashboard** menampilkan nama pengguna dan nama perusahaan yang sedang aktif, sehingga HR selalu tahu sedang bekerja di tenant mana.
 
 ### 4.2 Manajemen Lowongan 📝 (Anggota 2)
+_Isi: daftar lowongan, tambah, edit, hapus, ubah status Open/Closed. Jelaskan bahwa lowongan Closed tidak tampil di halaman publik._
+
 ### 4.3 Halaman Lowongan Publik 📝 (Anggota 2)
+_Isi: siapa pun tanpa login bisa melihat lowongan Open dari semua perusahaan beserta nama perusahaannya._
+
 ### 4.4 Formulir Lamaran 📝 (Anggota 3)
+_Isi: kandidat mengisi nama, email, no. HP, link CV tanpa perlu akun. Lamaran otomatis masuk ke perusahaan pemilik lowongan dengan status Applied._
+
 ### 4.5 Daftar Kandidat & Status 📝 (Anggota 3)
+_Isi: HR melihat kandidat per lowongan dan mengubah status Applied → Interview → Accepted/Rejected lewat dropdown._
+
 ### 4.6 Dashboard 📝 (Anggota 4)
+_Isi: jumlah lowongan aktif, jumlah pelamar, jumlah per status; angka hanya untuk perusahaan yang login._
 
 ---
 
 ## 5. Screenshot Aplikasi 📝 TODO (semua)
 
-> Simpan gambar di `docs/screenshots/` lalu sisipkan: `![Login](screenshots/login.png)`
+> Simpan gambar di `docs/screenshots/` (nama file huruf kecil, tanpa spasi) lalu sisipkan: `![Login](screenshots/login.png)`. Jangan sampai ada API key atau password terlihat di gambar.
 
-- [ ] Landing page
-- [ ] Registrasi perusahaan
-- [ ] Login
-- [ ] Dashboard (PT Maju Jaya) dan Dashboard (CV Sinar Abadi): bukti isolasi data
-- [ ] Daftar & form lowongan
-- [ ] Halaman lowongan publik
-- [ ] Form lamaran
-- [ ] Daftar kandidat + dropdown status
+| No | Halaman | PIC | File |
+| --- | --- | --- | --- |
+| 1 | Landing page `/` | Anggota 1 | `landing.png` |
+| 2 | Registrasi perusahaan `/register` | Anggota 1 | `register.png` |
+| 3 | Login `/login` | Anggota 1 | `login.png` |
+| 4 | Dashboard PT Maju Jaya | Anggota 1/4 | `dashboard-majujaya.png` |
+| 5 | Dashboard CV Sinar Abadi (bukti isolasi data) | Anggota 1/4 | `dashboard-sinarabadi.png` |
+| 6 | Dashboard perusahaan baru (kosong) | Anggota 1 | `dashboard-baru.png` |
+| 7 | Daftar lowongan (HR) | Anggota 2 | `jobs-list.png` |
+| 8 | Form tambah/edit lowongan | Anggota 2 | `jobs-form.png` |
+| 9 | Halaman lowongan publik `/jobs` | Anggota 2 | `public-jobs.png` |
+| 10 | Form lamaran | Anggota 3 | `apply-form.png` |
+| 11 | Daftar kandidat + dropdown status | Anggota 3 | `applications.png` |
+| 12 | Aplikasi berjalan di VM (URL/IP terlihat di address bar) | Anggota 4 | `deploy.png` |
 
 ---
 
@@ -174,17 +203,43 @@ companies (id, name, created_at)
 | **VM + Node.js + PM2 + Nginx** | Hosting aplikasi | Kontrol penuh atas server (IaaS); PM2 menjaga proses tetap hidup; Nginx sebagai reverse proxy & HTTPS |
 | **GitHub** | Version control & kolaborasi | Kerja paralel lewat branch dan pull request |
 
-Alternatif yang dipertimbangkan: _(Anggota 3: mis. Firebase/MongoDB [NoSQL], Laravel/Express, Vercel)_ dan alasan tidak dipilih.
+**Alternatif yang dipertimbangkan** _(Anggota 3 lengkapi)_:
+
+- **PostgreSQL di VM sendiri tanpa Supabase:** basis data saja mudah dipasang, tetapi autentikasi, API, dan integrasi RLS dengan identitas user harus dibangun sendiri. Tidak sebanding untuk tenggat prototipe.
+- **Supabase self-hosted (Docker) di VM:** kode aplikasi tidak perlu diubah, tetapi butuh VM minimal 4 GB RAM dan pengelolaan ±10 container. Cocok sebagai pengembangan selanjutnya bila ingin sepenuhnya private cloud.
+- **Firebase / MongoDB (NoSQL):** _(isi)_
+- **Vercel untuk hosting:** _(isi, mis. lebih praktis tetapi kelompok ingin menunjukkan pengelolaan server sendiri)_
 
 ---
 
-## 7. Kesimpulan 📝 TODO
+## 7. Pengujian Isolasi Data ✅ (Anggota 1)
 
-## 8. Pembagian Tugas
+Pengujian dilakukan langsung terhadap API Supabase (tanpa melalui tampilan aplikasi) untuk memastikan aturan RLS berlaku di tingkat basis data.
+
+| No | Skenario | Hasil yang diharapkan | Hasil |
+| --- | --- | --- | --- |
+| 1 | Pengunjung tanpa login membaca lowongan | Hanya 4 lowongan berstatus open; lowongan closed tidak terlihat | ✅ Sesuai |
+| 2 | Pengunjung tanpa login membaca lamaran & profil | Tidak ada data yang dikembalikan | ✅ Sesuai |
+| 3 | Login sebagai admin PT Maju Jaya | Hanya 3 lowongan (termasuk 1 closed) dan 5 pelamar miliknya | ✅ Sesuai |
+| 4 | Login sebagai admin CV Sinar Abadi | Hanya 2 lowongan dan 3 pelamar miliknya | ✅ Sesuai |
+| 5 | Admin CV Sinar Abadi mencoba mengubah lowongan PT Maju Jaya | Ditolak, 0 baris berubah | ✅ Sesuai |
+| 6 | Registrasi perusahaan baru lewat `/register` | Perusahaan & admin baru terbentuk, dashboard kosong (0 lowongan, 0 pelamar) | ✅ Sesuai |
+| 7 | Membuka `/dashboard` tanpa login | Diarahkan ke `/login` | ✅ Sesuai |
+| 8 | Logout | Sesi terhapus, kembali ke `/login` | ✅ Sesuai |
+
+📝 _(Anggota 2–4: tambahkan pengujian fitur masing-masing, mis. lamaran ke lowongan closed ditolak.)_
+
+---
+
+## 8. Kesimpulan 📝 TODO (Anggota 4 atau siapa pun yang selesai duluan)
+
+_Isi 1–2 paragraf: HireFlow Lite berhasil menerapkan model SaaS multi-tenant di cloud; fitur yang sudah jalan; rencana pengembangan selanjutnya (lihat 1.2)._
+
+## 9. Pembagian Tugas
 
 | Anggota | Kontribusi |
 | --- | --- |
-| 1 | Autentikasi, multi-tenant (RLS), skema basis data, seed data, helper; laporan bab 1–2 |
+| 1 | Autentikasi, multi-tenant (RLS), skema basis data, seed data, helper, dokumentasi tim; laporan bab 1, 2, 4.1, 7 |
 | 2 | CRUD lowongan, halaman publik; laporan bab 4 |
 | 3 | Form lamaran, daftar kandidat & status; laporan bab 6 |
 | 4 | Dashboard, deployment VM; laporan bab 3; koordinator video |
