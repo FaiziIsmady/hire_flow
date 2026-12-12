@@ -2,7 +2,7 @@
 
 Aplikasi **SaaS rekrutmen multi-tenant** sederhana: perusahaan membuka lowongan → kandidat melamar → HR mengganti status lamaran. Setiap perusahaan (tenant) hanya bisa melihat datanya sendiri.
 
-**Stack:** Next.js 16 (App Router, TypeScript, Tailwind CSS) + Supabase (PostgreSQL, Auth, Row Level Security). Deploy ke VM sendiri (Node.js + PM2 + Nginx).
+**Stack:** Next.js 16 (App Router, TypeScript, Tailwind CSS) + Supabase (PostgreSQL, Auth, Row Level Security; region `ap-south-1` Mumbai). Deploy ke VM sendiri (Node.js + PM2 + Nginx).
 
 Dokumen lain:
 
