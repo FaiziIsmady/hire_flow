@@ -96,3 +96,4 @@ Buka port 80 (dan 443 kalau pakai HTTPS) di firewall/security group VM.
 ## Log
 
 - **12 Des 2026** (Anggota 1): fondasi auth & multi-tenant di branch `feature/auth`: Supabase client, skema + RLS + seed, register/login/logout, proxy, helper, dashboard placeholder, dokumentasi.
+- **12 Des 2026** (Anggota 1): project Supabase tim dibuat (region `ap-south-1` Mumbai), migrasi + seed sudah dijalankan, konfirmasi email OFF. RLS sudah diuji: publik hanya melihat 4 lowongan open & tidak bisa membaca lamaran; PT Maju Jaya melihat 3 lowongan/5 pelamar; CV Sinar Abadi 2 lowongan/3 pelamar; edit lintas perusahaan ditolak.
