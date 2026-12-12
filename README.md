@@ -1,36 +1,170 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# HireFlow Lite
 
-## Getting Started
+Aplikasi **SaaS rekrutmen multi-tenant** sederhana: perusahaan membuka lowongan → kandidat melamar → HR mengganti status lamaran. Setiap perusahaan (tenant) hanya bisa melihat datanya sendiri.
 
-First, run the development server:
+**Stack:** Next.js 16 (App Router, TypeScript, Tailwind CSS) + Supabase (PostgreSQL, Auth, Row Level Security). Deploy ke VM sendiri (Node.js + PM2 + Nginx).
+
+Dokumen lain:
+
+- [`docs/STRUCTURE.md`](docs/STRUCTURE.md): struktur folder dan file, siapa mengerjakan apa
+- [`docs/AUTH_RLS.md`](docs/AUTH_RLS.md): penjelasan auth & multi-tenant (bahan presentasi)
+- [`docs/progress.md`](docs/progress.md): status pengerjaan & to-do tim
+- [`docs/laporan.md`](docs/laporan.md): draf laporan tugas kelompok
+
+---
+
+## Untuk anggota tim
+
+### 1. Setup lokal
+
+```bash
+git clone https://github.com/FaiziIsmady/hire_flow.git
+cd hire_flow
+npm install
+cp .env.example .env.local   # Windows PowerShell: copy .env.example .env.local
+```
+
+Isi `.env.local` dengan URL dan anon/publishable key dari project Supabase tim (minta ke Anggota 1, **jangan di-commit**, jangan dikirim ke grup publik). Lalu:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Buka http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### 2. Menjalankan migrasi database (sekali saja per project Supabase)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Tidak perlu install Supabase CLI. Cukup lewat dashboard:
 
-## Learn More
+1. Buka Supabase Dashboard → **SQL Editor** → **New query**.
+2. Paste seluruh isi `supabase/migrations/0001_init.sql` → **Run**.
+3. (Opsional, untuk demo) paste isi `supabase/seed.sql` → **Run**.
+4. Pastikan **Authentication → Sign In / Providers → Email → Confirm email** dalam keadaan **OFF**, supaya registrasi langsung bisa login.
 
-To learn more about Next.js, take a look at the following resources:
+Seed membuat 2 akun demo (password sama: `password123`):
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| Email | Perusahaan |
+| --- | --- |
+| `admin@majujaya.test` | PT Maju Jaya (3 lowongan, 5 pelamar) |
+| `admin@sinarabadi.test` | CV Sinar Abadi (2 lowongan, 3 pelamar) |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Login bergantian dengan dua akun ini untuk membuktikan isolasi data.
 
-## Deploy on Vercel
+> Mengubah skema? Buat file migrasi **baru** (mis. `0002_tambah_kolom.sql`), jangan edit `0001_init.sql` yang sudah dijalankan. Kabari tim, lalu jalankan di SQL Editor.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### 3. Helper yang bisa dipakai
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+**Supabase client** (pilih sesuai tempat kodenya):
+
+| File | Dipakai di | Keterangan |
+| --- | --- | --- |
+| `lib/supabase/server.ts` → `createClient()` | Server Component, Server Action | Pakai session user login. Paling sering dipakai. |
+| `lib/supabase/client.ts` → `createClient()` | Client Component (`"use client"`) | Pakai session user login dari browser. |
+| `lib/supabase/public.ts` → `createPublicClient()` | Halaman **publik** (`/jobs`, form lamaran) | Selalu sebagai pengunjung anonim. |
+
+**Helper auth** (`lib/auth.ts`, hanya di server):
+
+```ts
+import { getCurrentUser, getCurrentProfile, getCurrentCompanyId, requireCompanyId, requireProfile } from "@/lib/auth";
+
+const user = await getCurrentUser();          // user Supabase Auth atau null
+const profile = await getCurrentProfile();    // { id, full_name, role, company_id, company: { id, name } } atau null
+const companyId = await getCurrentCompanyId(); // string atau null
+const companyId2 = await requireCompanyId();   // string, redirect ke /login kalau belum login
+```
+
+**Tipe data**: `lib/types.ts` (`Job`, `Application`, `JobStatus`, `APPLICATION_STATUSES`, dll).
+
+**Komponen form**: `components/form.tsx` (`Field`, `SubmitButton`, `FormAlert`).
+
+### 4. Contoh pemakaian
+
+**Membaca data di dashboard (Anggota 2/3/4):**
+
+```tsx
+import { createClient } from "@/lib/supabase/server";
+
+const supabase = await createClient();
+const { data: jobs } = await supabase
+  .from("jobs")
+  .select("*")
+  .order("created_at", { ascending: false });
+// RLS otomatis hanya mengembalikan jobs milik company user yang login.
+```
+
+**Membuat lowongan (Server Action, Anggota 2):**
+
+```ts
+await supabase.from("jobs").insert({ title, description, status: "open" });
+// company_id TIDAK perlu diisi: default-nya get_my_company_id().
+```
+
+**Halaman publik lowongan (Anggota 2):**
+
+```ts
+import { createPublicClient } from "@/lib/supabase/public";
+
+const supabase = createPublicClient();
+const { data } = await supabase
+  .from("jobs")
+  .select("id, title, description, created_at, company:companies(name)")
+  .eq("status", "open");
+```
+
+**Form lamaran publik (Anggota 3):**
+
+```ts
+const supabase = createPublicClient();
+const { error } = await supabase
+  .from("applications")
+  .insert({ job_id, name, email, phone, cv_url });
+// company_id & status diisi otomatis oleh database.
+// JANGAN tambahkan .select() setelah insert: publik tidak boleh membaca applications.
+```
+
+**Ganti status lamaran (Anggota 3):**
+
+```ts
+await supabase.from("applications").update({ status: "interview" }).eq("id", applicationId);
+```
+
+**Halaman di bawah `/dashboard`** otomatis wajib login (diatur di `proxy.ts`). Kalau komponen membaca data user/cookie, bungkus dengan `<Suspense>` (project ini memakai `cacheComponents`). Contohnya lihat `app/dashboard/page.tsx`.
+
+### 5. ATURAN WAJIB untuk tabel baru
+
+Setiap tabel yang menyimpan data milik perusahaan **wajib**:
+
+1. Punya kolom `company_id uuid not null references public.companies(id)`.
+2. **RLS aktif** dengan policy berbasis `public.get_my_company_id()`.
+
+Template (ganti `nama_tabel`):
+
+```sql
+create table public.nama_tabel (
+  id          uuid primary key default gen_random_uuid(),
+  company_id  uuid not null default public.get_my_company_id()
+                references public.companies (id) on delete cascade,
+  -- kolom lain...
+  created_at  timestamptz not null default now()
+);
+create index on public.nama_tabel (company_id);
+
+alter table public.nama_tabel enable row level security;
+
+create policy "Member akses data company sendiri"
+  on public.nama_tabel for all to authenticated
+  using (company_id = public.get_my_company_id())
+  with check (company_id = public.get_my_company_id());
+```
+
+Tanpa langkah 2, data semua perusahaan bisa saling terlihat.
+
+### 6. Deploy (Anggota 4)
+
+Ringkas (detail di `docs/progress.md`):
+
+1. Di VM: install Node.js 20+, clone repo, buat `.env.local` **sebelum** build (variabel `NEXT_PUBLIC_*` ditanam saat build).
+2. `npm ci && npm run build`
+3. `pm2 start npm --name hireflow -- start` (port 3000), lalu `pm2 save`.
+4. Nginx reverse proxy port 80/443 → `localhost:3000`.
+5. Supabase → **Authentication → URL Configuration**: isi **Site URL** dengan domain/IP VM.
