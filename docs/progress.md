@@ -20,7 +20,7 @@ _Terakhir diperbarui: 13 Des 2026 (Anggota 4)_
 | Form lamaran + upload CV (Supabase Storage) | Anggota 3 | ✅ Selesai (migrasi storage perlu dijalankan) |
 | Daftar kandidat + ganti status | Anggota 3 | ✅ Selesai |
 | Dashboard statistik | Anggota 4 | ✅ Selesai |
-| Deploy VM (PM2 + Nginx) | Anggota 4 | ⬜ Menunggu eksekusi di VM AWS EC2 |
+| Deploy VM (PM2 + Nginx) | Anggota 4 | ✅ Selesai (`http://35.173.136.158/`) |
 | Screenshot, laporan final, video | Semua | ⬜ Belum |
 
 ## Mulai dari sini (semua anggota)
@@ -133,19 +133,20 @@ Dropdown sederhana tanpa tombol simpan: `<select name="status" defaultValue={app
 - [x] Boleh hapus kotak "Info sesi" kalau sudah tidak perlu.
 
 ### Deploy
-- [ ] Buat VM Ubuntu (usahakan region dekat Mumbai/Singapura). Ikuti **Langkah deploy VM** di bawah.
-- [ ] Supabase → **Authentication → URL Configuration** → **Site URL** = `http://<IP-atau-domain-VM>`.
-- [ ] Uji di VM: login demo, register, logout.
-- [ ] Deploy ulang setelah semua PR di-merge ke `main`.
+- [x] Buat VM Ubuntu (usahakan region dekat Mumbai/Singapura). Ikuti **Langkah deploy VM** di bawah.
+- [ ] Supabase → **Authentication → URL Configuration** → **Site URL** = `http://35.173.136.158`.
+- [x] Uji di VM: login demo (`admin@majujaya.test` & `admin@sinarabadi.test`), logout, halaman publik `/jobs`.
+- [x] Deploy ulang setelah semua PR di-merge ke `main`.
 
 ### Selesai kalau
 - [x] PT Maju Jaya: lowongan aktif 2, total pelamar 5, applied 2, interview 1, accepted 1, rejected 1 (data seed).
-- [ ] Aplikasi bisa dibuka dari HP/laptop lain lewat IP/domain VM.
+- [x] Aplikasi bisa dibuka dari HP/laptop lain lewat IP/domain VM (`http://35.173.136.158/`).
 
 ### Laporan & video
 - [x] Bab 3 (diagram arsitektur: Browser → Nginx → Next.js/PM2 di VM → Supabase) — tinggal isi region/tipe instance VM AWS EC2.
 - [x] Bab 4.6, bab 8 (kesimpulan).
-- [ ] Screenshot no. 4, 5, 12 (setelah deploy).
+- [x] Screenshot no. 4 (`dashboard-majujaya.png`) & no. 5 (`dashboard-sinarabadi.png`).
+- [ ] Screenshot no. 12 (`deploy.png` dengan address bar browser menampilkan `http://35.173.136.158/`).
 - [ ] Koordinasi video 10 menit (saran urutan: konsep SaaS & arsitektur → demo register/login → isolasi data 2 perusahaan → lowongan → lamaran publik → ganti status → dashboard → deployment).
 
 ---
@@ -199,3 +200,4 @@ Buka port 80 (dan 443 kalau pakai HTTPS) di firewall/security group VM.
 - **13 Des 2026** (Anggota 3): form lamaran + upload CV ke Supabase Storage (bucket private `cvs`), daftar kandidat per lowongan & menu Pelamar, dropdown status, Bab 4.4, 4.5, 6. Build & lint lulus.
 - **12 Des 2026** (Anggota 2): CRUD lowongan, daftar dan detail publik, Bab 4.2–4.3, serta screenshot 7–9 selesai. Build produksi, lint, dan pengujian browser dengan dua akun demo lulus.
 - **13 Des 2026** (Anggota 4): implementasi dashboard statistik di `app/dashboard/page.tsx` (lowongan aktif, total pelamar, dan jumlah per status secara paralel), penulisan Bab 3 (diagram arsitektur + ERD), Bab 4.6, dan Bab 8 di `docs/laporan.md`. Build & lint lulus.
+- **13 Des 2026** (Anggota 4): deploy ke AWS EC2 (`http://35.173.136.158/`), pengujian online lulus (landing page, `/jobs`, login/logout kedua akun demo, isolasi data), dan screenshot 4–5 ditambahkan ke laporan.

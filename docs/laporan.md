@@ -12,7 +12,7 @@
 | 3 | _(isi)_ | _(isi)_ | Lamaran & Kandidat |
 | 4 | _(isi)_ | _(isi)_ | Dashboard & Deployment |
 
-**Tautan:** Repositori: https://github.com/FaiziIsmady/hire_flow · Aplikasi: _(URL/IP VM)_ · Video: _(link YouTube/Drive)_
+**Tautan:** Repositori: https://github.com/FaiziIsmady/hire_flow · Aplikasi: http://35.173.136.158/ · Video: _(link YouTube/Drive)_
 
 ---
 
@@ -293,6 +293,14 @@ Tampilan formulir: gambar 10 di Bab 5.
 | 10 | Form lamaran | Anggota 3 | `apply-form.png` |
 | 11 | Daftar kandidat + dropdown status | Anggota 3 | `applications.png` |
 | 12 | Aplikasi berjalan di VM (URL/IP terlihat di address bar) | Anggota 4 | `deploy.png` |
+
+![Dashboard statistik PT Maju Jaya](screenshots/dashboard-majujaya.png)
+
+*Gambar 4. Dashboard statistik PT Maju Jaya menampilkan 2 lowongan aktif, 5 total pelamar, dan rincian pelamar per status.*
+
+![Dashboard statistik CV Sinar Abadi sebagai bukti isolasi data](screenshots/dashboard-sinarabadi.png)
+
+*Gambar 5. Dashboard statistik CV Sinar Abadi (2 lowongan aktif, 3 pelamar) yang membuktikan isolasi data antar-tenant.*
 
 ![Daftar lowongan pada dashboard HR PT Maju Jaya](screenshots/jobs-list.png)
 
