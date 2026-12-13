@@ -139,7 +139,7 @@ Dropdown sederhana tanpa tombol simpan: `<select name="status" defaultValue={app
 - [ ] Deploy ulang setelah semua PR di-merge ke `main`.
 
 ### Selesai kalau
-- [ ] PT Maju Jaya: lowongan aktif 2, total pelamar 5, applied 2, interview 1, accepted 1, rejected 1 (data seed).
+- [x] PT Maju Jaya: lowongan aktif 2, total pelamar 5, applied 2, interview 1, accepted 1, rejected 1 (data seed).
 - [ ] Aplikasi bisa dibuka dari HP/laptop lain lewat IP/domain VM.
 
 ### Laporan & video
