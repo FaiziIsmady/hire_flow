@@ -17,8 +17,8 @@ _Terakhir diperbarui: 12 Des 2026 (Anggota 2)_
 | CRUD lowongan | Anggota 2 | ✅ Selesai & diuji |
 | Halaman publik `/jobs` | Anggota 2 | ✅ Selesai & diuji |
 | Laporan bab 4.2 dan 4.3 | Anggota 2 | ✅ Selesai (`docs/laporan.md`) |
-| Form lamaran | Anggota 3 | ⬜ Belum |
-| Daftar kandidat + ganti status | Anggota 3 | ⬜ Belum |
+| Form lamaran + upload CV (Supabase Storage) | Anggota 3 | ✅ Selesai (migrasi storage perlu dijalankan) |
+| Daftar kandidat + ganti status | Anggota 3 | ✅ Selesai |
 | Dashboard statistik | Anggota 4 | ⬜ Belum (placeholder sudah ada) |
 | Deploy VM (PM2 + Nginx) | Anggota 4 | ⬜ Belum |
 | Screenshot, laporan final, video | Semua | ⬜ Belum |
@@ -68,11 +68,14 @@ _Terakhir diperbarui: 12 Des 2026 (Anggota 2)_
 **Target:** kandidat bisa melamar tanpa akun; HR melihat kandidat per lowongan dan mengubah statusnya.
 
 ### Kode
-- [ ] Tambahkan formulir lamaran pada `JobDetails` di `app/jobs/[id]/page.tsx`, menggantikan pesan ketersediaan formulir. Detail lowongan terbuka sudah tersedia. Gunakan `job.id` untuk mengaitkan lamaran dengan lowongan.
-- [ ] Server Action `applyToJob` (lihat contoh). Tampilkan pesan sukses "Lamaran terkirim". Kalau lowongan sudah Closed, insert akan ditolak database → tampilkan "Lowongan sudah ditutup".
-- [ ] `app/dashboard/jobs/[id]/applications/page.tsx`: tabel kandidat untuk satu lowongan (nama, email, HP, link CV yang bisa diklik, status, tanggal).
-- [ ] Dropdown status pakai `APPLICATION_STATUSES` dari `lib/types.ts`, Server Action `updateApplicationStatus`.
-- [ ] Koordinasi dengan Anggota 2: tambahkan tombol **"Lihat pelamar"** di tabel lowongan dashboard yang menuju halaman kandidat.
+- [x] Migrasi `supabase/migrations/20261213090000_cv_storage.sql`: bucket private `cvs` (PDF, maks. 2 MB) + policy Storage. **Jalankan sekali di SQL Editor.**
+- [x] Formulir lamaran (`app/jobs/[id]/apply-form.tsx`) di halaman detail lowongan publik: nama, email, HP, upload CV PDF.
+- [x] Server Action `applyToJob` (`app/jobs/[id]/actions.ts`): validasi, unggah CV ke Storage, insert lamaran.
+- [x] `app/dashboard/jobs/[id]/applications/page.tsx`: tabel kandidat per lowongan + filter status.
+- [x] `app/dashboard/applications/page.tsx`: semua pelamar perusahaan (menu **Pelamar**).
+- [x] Dropdown status (`status-select.tsx`) + Server Action `updateApplicationStatus`.
+- [x] Link **Lihat CV** → `/dashboard/applications/[id]/cv` (signed URL 60 detik).
+- [x] Tombol **Lihat pelamar** di tabel lowongan dan halaman detail lowongan dashboard.
 
 ### Contoh Server Action
 ```ts
@@ -113,7 +116,7 @@ Dropdown sederhana tanpa tombol simpan: `<select name="status" defaultValue={app
 - [ ] Ganti status lewat dropdown → tersimpan setelah refresh.
 
 ### Laporan
-- [ ] Bab 4.4 & 4.5, dan bab 6 (pilihan teknologi; draf tabel & alternatif sudah ada, tinggal dilengkapi).
+- [x] Bab 4.4 & 4.5, bab 6, dan tabel uji 7.2.
 - [ ] Screenshot no. 10–11.
 
 ---
@@ -163,6 +166,7 @@ pm2 start npm --name hireflow -- start
 pm2 save && pm2 startup  # jalankan perintah yang dicetak pm2 startup
 
 # 3. Nginx: /etc/nginx/sites-available/default, di dalam blok server { ... }:
+#   client_max_body_size 5m;   # WAJIB: default Nginx 1 MB, upload CV bisa 2 MB
 #   location / {
 #     proxy_pass http://localhost:3000;
 #     proxy_set_header Host $host;
@@ -191,4 +195,5 @@ Buka port 80 (dan 443 kalau pakai HTTPS) di firewall/security group VM.
 - **12 Des 2026** (Anggota 1): fondasi auth & multi-tenant di branch `feature/auth`: Supabase client, skema + RLS + seed, register/login/logout, proxy, helper, dashboard placeholder, dokumentasi.
 - **12 Des 2026** (Anggota 1): project Supabase tim dibuat (region `ap-south-1` Mumbai), migrasi + seed dijalankan, konfirmasi email OFF. RLS diuji lewat API: publik hanya melihat 4 lowongan open & tidak bisa membaca lamaran; PT Maju Jaya 3 lowongan/5 pelamar; CV Sinar Abadi 2 lowongan/3 pelamar; edit lintas perusahaan ditolak.
 - **12 Des 2026** (Anggota 1): uji manual di browser lulus: login kedua akun demo, registrasi perusahaan baru (dashboard kosong), logout, `/dashboard` tanpa login diarahkan ke `/login`.
+- **13 Des 2026** (Anggota 3): form lamaran + upload CV ke Supabase Storage (bucket private `cvs`), daftar kandidat per lowongan & menu Pelamar, dropdown status, Bab 4.4, 4.5, 6. Build & lint lulus.
 - **12 Des 2026** (Anggota 2): CRUD lowongan, daftar dan detail publik, Bab 4.2–4.3, serta screenshot 7–9 selesai. Build produksi, lint, dan pengujian browser dengan dua akun demo lulus.

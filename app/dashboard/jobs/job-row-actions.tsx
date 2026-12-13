@@ -16,6 +16,13 @@ export function JobRowActions({ id, title, status }: Pick<Job, "id" | "title" | 
     <div className="space-y-2">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 md:justify-end">
         <Link
+          href={`/dashboard/jobs/${id}/applications`}
+          aria-label={`Lihat pelamar ${title}`}
+          className="font-medium text-indigo-700 hover:underline"
+        >
+          Lihat pelamar
+        </Link>
+        <Link
           href={`/dashboard/jobs/${id}/edit`}
           aria-label={`Edit ${title}`}
           className="font-medium text-indigo-700 hover:underline"

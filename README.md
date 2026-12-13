@@ -39,8 +39,9 @@ Tidak perlu install Supabase CLI. Cukup lewat dashboard:
 1. Buka Supabase Dashboard → **SQL Editor** → **New query**.
 2. Untuk project baru, jalankan `supabase/migrations/0001_init.sql` terlebih dahulu.
 3. Jalankan [`20261212125830_hr_reads_all_jobs.sql`](supabase/migrations/20261212125830_hr_reads_all_jobs.sql) agar HR dapat membaca seluruh lowongan. Project yang sudah memiliki skema awal cukup menjalankan file ini.
-4. Untuk demo di project baru, `supabase/seed.sql` dapat dijalankan secara opsional.
-5. Pastikan **Authentication → Sign In / Providers → Email → Confirm email** dalam keadaan **OFF**, supaya registrasi langsung bisa login.
+4. Jalankan [`20261213090000_cv_storage.sql`](supabase/migrations/20261213090000_cv_storage.sql) untuk membuat bucket Storage `cvs` (upload CV pelamar).
+5. Untuk demo di project baru, `supabase/seed.sql` dapat dijalankan secara opsional.
+6. Pastikan **Authentication → Sign In / Providers → Email → Confirm email** dalam keadaan **OFF**, supaya registrasi langsung bisa login.
 
 Seed membuat 2 akun demo (password sama: `password123`):
 
@@ -169,5 +170,5 @@ Ringkas (detail di `docs/progress.md`):
 1. Di VM: install Node.js 20+, clone repo, buat `.env.local` **sebelum** build (variabel `NEXT_PUBLIC_*` ditanam saat build).
 2. `npm ci && npm run build`
 3. `pm2 start npm --name hireflow -- start` (port 3000), lalu `pm2 save`.
-4. Nginx reverse proxy port 80/443 → `localhost:3000`.
+4. Nginx reverse proxy port 80/443 → `localhost:3000`, dengan `client_max_body_size 5m;` (upload CV hingga 2 MB).
 5. Supabase → **Authentication → URL Configuration**: isi **Site URL** dengan domain/IP VM.

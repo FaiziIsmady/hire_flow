@@ -7,7 +7,7 @@ import { requireProfile } from "@/lib/auth";
 const NAV = [
   { href: "/dashboard", label: "Dashboard" },
   { href: "/dashboard/jobs", label: "Lowongan" },
-  // { href: "/dashboard/applications", label: "Pelamar" }, // Anggota 3
+  { href: "/dashboard/applications", label: "Pelamar" },
 ];
 
 export default function DashboardLayout({

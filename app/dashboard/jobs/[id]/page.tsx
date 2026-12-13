@@ -11,7 +11,7 @@ import { JobStatusBadge } from "../job-status-badge";
 export const metadata = { title: "Detail Lowongan | HireFlow Lite" };
 
 type JobPageProps = Pick<PageProps<"/dashboard/jobs/[id]">, "params">;
-type JobDetails = Omit<Job, "id" | "company_id"> & { company: Pick<Company, "name"> };
+type JobDetails = Omit<Job, "id"> & { company: Pick<Company, "name"> };
 
 export default function JobPage({ params }: JobPageProps) {
   return (
@@ -30,11 +30,11 @@ async function Details({ params }: JobPageProps) {
   const { id } = await params;
   if (!isJobId(id)) notFound();
 
-  await requireCompanyId();
+  const companyId = await requireCompanyId();
   const supabase = await createClient();
   const { data: job, error } = await supabase
     .from("jobs")
-    .select("title, description, status, created_at, company:companies!inner(name)")
+    .select("company_id, title, description, status, created_at, company:companies!inner(name)")
     .eq("id", id)
     .maybeSingle()
     .overrideTypes<JobDetails, { merge: false }>();
@@ -58,6 +58,16 @@ async function Details({ params }: JobPageProps) {
           {job.description || "Deskripsi belum tersedia."}
         </p>
       </section>
+      {job.company_id === companyId && (
+        <div className="mt-6 border-t border-zinc-200 pt-6">
+          <Link
+            href={`/dashboard/jobs/${id}/applications`}
+            className="inline-block rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
+          >
+            Lihat pelamar
+          </Link>
+        </div>
+      )}
     </article>
   );
 }
