@@ -99,34 +99,92 @@ Pengunjung publik (kandidat, tanpa login) hanya diizinkan membaca lowongan berst
 
 ---
 
-## 3. Arsitektur Sistem 📝 TODO (Anggota 4)
+## 3. Arsitektur Sistem ✅ (Anggota 4)
 
-> Gambar diagram arsitektur (draw.io/Excalidraw) lalu sisipkan di sini. Draf komponen:
+HireFlow Lite menggabungkan layanan **IaaS** (VM Ubuntu di AWS EC2 untuk menjalankan aplikasi web) dengan **PaaS/BaaS** (Supabase Cloud untuk basis data, autentikasi, dan penyimpanan file) untuk menyajikan aplikasi **SaaS** multi-tenant kepada perusahaan pelanggan.
 
+```mermaid
+flowchart LR
+    subgraph Client["Klien (Browser)"]
+        HR["Browser HR\n(/dashboard, /jobs, /applications)"]
+        Kandidat["Browser Kandidat\n(/jobs, /jobs/[id])"]
+    end
+
+    subgraph AWS["AWS EC2 — VM Ubuntu (IaaS)"]
+        Nginx["Nginx Reverse Proxy\nPort 80/443 → :3000\nclient_max_body_size 5m"]
+        PM2["PM2 Process Manager"]
+        Next["Next.js 16 App Router\n• Server Components & Actions\n• proxy.ts (cek & refresh sesi)"]
+        Nginx --> PM2 --> Next
+    end
+
+    subgraph Supabase["Supabase Cloud — ap-south-1 Mumbai (PaaS/BaaS)"]
+        Auth["Supabase Auth\n(Login, Register, JWT Cookie)"]
+        DB["PostgreSQL + RLS\n(companies, profiles, jobs, applications)"]
+        Storage["Supabase Storage (S3)\nBucket private 'cvs' (PDF ≤ 2 MB)"]
+    end
+
+    HR -- "HTTP/HTTPS" --> Nginx
+    Kandidat -- "HTTP/HTTPS" --> Nginx
+    Next -- "HTTPS (Supabase SDK)" --> Auth
+    Next -- "HTTPS (Data API + RLS)" --> DB
+    Next -- "HTTPS (Upload & Signed URL)" --> Storage
 ```
-[Browser HR] ─┐
-              ├─ HTTPS ─► [Nginx (VM)] ─► [Next.js app via PM2 (VM)] ─► [Supabase]
-[Browser      │                              - halaman & Server Action      - PostgreSQL + RLS
- Kandidat] ───┘                              - proxy.ts (cek sesi)          - Supabase Auth
-```
 
-- **Klien:** browser HR (dashboard) dan kandidat (halaman publik).
-- **Server aplikasi:** VM _(provider/region)_, Nginx sebagai reverse proxy, PM2 menjalankan Next.js.
-- **Backend-as-a-Service:** Supabase (berjalan di atas AWS, region `ap-south-1` Mumbai, paket Free/Nano): PostgreSQL, Auth, RLS.
+Penjelasan tiap lapisan arsitektur:
+
+- **Klien (Browser):** Pengguna HR mengakses area `/dashboard/...` yang terautentikasi, sedangkan kandidat publik mengakses daftar lowongan `/jobs` dan formulir lamaran `/jobs/[id]` tanpa login.
+- **Server Aplikasi — AWS EC2 (IaaS):** VM Ubuntu di AWS EC2 _(isi region & tipe instance VM, mis. `ap-southeast-1` Singapura / `t3.micro`)_ menjalankan:
+  - **Nginx** sebagai *reverse proxy* yang menerima trafik publik di port 80/443 dan meneruskannya ke aplikasi di `localhost:3000`, dengan konfigurasi `client_max_body_size 5m;` agar unggahan CV PDF (maksimal 2 MB) tidak ditolak.
+  - **PM2** sebagai *process manager* untuk menjaga proses Node.js tetap hidup, memulai ulang otomatis bila terjadi crash, dan aktif kembali saat VM di-reboot.
+  - **Next.js 16 (App Router)** yang menangani rendering antarmuka, Server Actions, dan `proxy.ts` untuk menyegarkan sesi serta memproteksi seluruh route di bawah `/dashboard`.
+- **Backend-as-a-Service — Supabase (PaaS/BaaS):** Berjalan di atas AWS region `ap-south-1` (Mumbai, paket Free/Nano), menyediakan:
+  - **Supabase Auth** untuk autentikasi email/password berbasis token JWT di cookie.
+  - **PostgreSQL + Row Level Security (RLS)** untuk menyimpan seluruh data relasional dengan isolasi multi-tenant berbasis `company_id`.
+  - **Supabase Storage** (di atas AWS S3) untuk menyimpan file CV kandidat pada bucket private `cvs` yang diakses HR melalui *signed URL* berumur pendek, sehingga VM aplikasi tetap *stateless*.
 
 ### 3.1 Skema Basis Data
 
-```
-companies (id, name, created_at)
-   │1
-   ├──< profiles (id = auth.users.id, company_id, full_name, role, created_at)
-   ├──< jobs (id, company_id, title, description, status open|closed, created_at)
-   │       │1
-   └──< applications (id, company_id, job_id, name, email, phone, cv_url,
-                      status applied|interview|accepted|rejected, created_at)
+```mermaid
+erDiagram
+    companies ||--o{ profiles : "memiliki"
+    companies ||--o{ jobs : "membuka"
+    companies ||--o{ applications : "menerima"
+    jobs ||--o{ applications : "dilamar pada"
+
+    companies {
+        uuid id PK
+        text name
+        timestamptz created_at
+    }
+    profiles {
+        uuid id PK "FK -> auth.users.id"
+        uuid company_id FK
+        text full_name
+        text role "admin | member"
+        timestamptz created_at
+    }
+    jobs {
+        uuid id PK
+        uuid company_id FK
+        text title
+        text description
+        text status "open | closed"
+        timestamptz created_at
+    }
+    applications {
+        uuid id PK
+        uuid company_id FK
+        uuid job_id FK
+        text name
+        text email
+        text phone
+        text cv_url
+        text status "applied | interview | accepted | rejected"
+        timestamptz created_at
+    }
 ```
 
-📝 _(Anggota 4: boleh ganti dengan ERD gambar.)_
+Seluruh tabel operasional (`profiles`, `jobs`, dan `applications`) memiliki kolom `company_id` yang merujuk ke `companies.id` dengan `on delete cascade`. Isolasi data ditegakkan langsung di PostgreSQL melalui kebijakan RLS berbasis fungsi `get_my_company_id()`.
 
 ---
 
@@ -199,8 +257,21 @@ Tampilan formulir: gambar 10 di Bab 5.
 
 **Aturan bisnis:** RLS tabel `applications` dan policy Storage memastikan HR hanya dapat membaca, mengubah status, dan membuka CV pelamar perusahaannya sendiri. Halaman pelamar untuk lowongan perusahaan lain menampilkan 404, meskipun lowongannya terlihat di katalog. Tampilan: gambar 11 di Bab 5.
 
-### 4.6 Dashboard 📝 (Anggota 4)
-_Isi: jumlah lowongan aktif, jumlah pelamar, jumlah per status; angka hanya untuk perusahaan yang login._
+### 4.6 Dashboard ✅ (Anggota 4)
+
+**Tujuan:** memberikan ringkasan kondisi rekrutmen perusahaan secara cepat dalam bentuk angka ringkas begitu HR masuk ke aplikasi. **Pengguna:** HR (wajib login).
+
+1. Setelah login atau registrasi, HR diarahkan ke halaman `/dashboard`.
+2. Halaman menampilkan dua kartu ringkasan utama: **Lowongan aktif** (jumlah lowongan berstatus *Open* milik perusahaan tersebut) dan **Total pelamar** (seluruh lamaran yang masuk ke perusahaan tersebut).
+3. Di bawahnya terdapat empat kartu **Pelamar per status** yang menampilkan jumlah kandidat pada masing-masing tahap: **Applied**, **Interview**, **Accepted**, dan **Rejected**.
+4. Setiap kartu dapat diklik sebagai pintasan langsung ke halaman terkait: **Kelola lowongan** (`/dashboard/jobs`), **Lihat semua pelamar** (`/dashboard/applications`), atau daftar pelamar yang sudah terfilter sesuai status (`/dashboard/applications?status=...`). Tersedia pula tombol cepat **Tambah lowongan** dan **Lihat halaman publik**.
+
+**Aturan bisnis**
+
+- Seluruh query statistik dijalankan secara paralel (`Promise.all`) menggunakan `count: "exact"` dan `head: true` sehingga tidak mengambil isi baris yang tidak perlu.
+- Statistik **Lowongan aktif** secara eksplisit memfilter `company_id` milik perusahaan yang sedang login dan `status = 'open'`, karena kebijakan katalog lowongan mengizinkan HR membaca lowongan perusahaan lain.
+- Statistik pelamar otomatis terisolasi per perusahaan melalui RLS `applications` serta filter `company_id`, sehingga angka yang tampil pada dashboard PT Maju Jaya berbeda dengan CV Sinar Abadi (lihat Gambar 4 dan Gambar 5 di Bab 5).
+- Sesuai ruang lingkup prototipe, dashboard menampilkan angka ringkas saja tanpa grafik per tahapan maupun statistik pelamar per lowongan.
 
 ---
 
@@ -313,9 +384,11 @@ Migrasi katalog lintas perusahaan diuji di PostgreSQL lokal menggunakan skema pr
 
 ---
 
-## 8. Kesimpulan 📝 TODO (Anggota 4 atau siapa pun yang selesai duluan)
+## 8. Kesimpulan ✅ (Anggota 4)
 
-_Isi 1–2 paragraf: HireFlow Lite berhasil menerapkan model SaaS multi-tenant di cloud; fitur yang sudah jalan; rencana pengembangan selanjutnya (lihat 1.2)._
+HireFlow Lite berhasil membuktikan penerapan konsep **Software as a Service (SaaS)** multi-tenant di atas infrastruktur cloud dengan menggabungkan **IaaS** (VM AWS EC2 dengan Nginx, PM2, dan Next.js 16) serta **PaaS/BaaS** (Supabase untuk PostgreSQL, Auth, Row Level Security, dan Storage). Seluruh alur inti rekrutmen telah berjalan dan terverifikasi: registrasi perusahaan secara mandiri (*self-service sign up*), isolasi data antar-tenant di tingkat basis data, pengelolaan lowongan (*Open/Closed*), halaman lowongan publik, formulir lamaran dengan unggah CV PDF ke cloud object storage, pengelolaan daftar kandidat dan perubahan status lewat dropdown, hingga dashboard statistik ringkas per perusahaan.
+
+Untuk pengembangan selanjutnya di luar ruang lingkup prototipe (Bagian 1.2), HireFlow Lite dapat diperluas dengan verifikasi email melalui layanan email transaksional (seperti Resend atau SendGrid), manajemen profil perusahaan, status lowongan *Draft*, fitur pencarian dan filter kandidat lanjutan, tampilan Kanban, tahap *Screening*, penjadwalan wawancara, catatan dan penilaian kandidat, riwayat perubahan status, serta visualisasi grafik dan analitik pelamar per lowongan.
 
 ## 9. Pembagian Tugas
 
