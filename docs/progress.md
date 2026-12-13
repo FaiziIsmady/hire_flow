@@ -1,6 +1,6 @@
 # Progress HireFlow Lite
 
-_Terakhir diperbarui: 12 Des 2026 (Anggota 2)_
+_Terakhir diperbarui: 13 Des 2026 (Anggota 4)_
 
 **Deadline:** 13 Des 2026 malam. Setiap anggota: centang to-do dan tambah baris di **Log** setelah selesai.
 
@@ -19,8 +19,8 @@ _Terakhir diperbarui: 12 Des 2026 (Anggota 2)_
 | Laporan bab 4.2 dan 4.3 | Anggota 2 | ✅ Selesai (`docs/laporan.md`) |
 | Form lamaran + upload CV (Supabase Storage) | Anggota 3 | ✅ Selesai (migrasi storage perlu dijalankan) |
 | Daftar kandidat + ganti status | Anggota 3 | ✅ Selesai |
-| Dashboard statistik | Anggota 4 | ⬜ Belum (placeholder sudah ada) |
-| Deploy VM (PM2 + Nginx) | Anggota 4 | ⬜ Belum |
+| Dashboard statistik | Anggota 4 | ✅ Selesai |
+| Deploy VM (PM2 + Nginx) | Anggota 4 | ⬜ Menunggu eksekusi di VM AWS EC2 |
 | Screenshot, laporan final, video | Semua | ⬜ Belum |
 
 ## Mulai dari sini (semua anggota)
@@ -126,11 +126,11 @@ Dropdown sederhana tanpa tombol simpan: `<select name="status" defaultValue={app
 **Target:** dashboard angka ringkas; aplikasi online di VM; koordinasi video.
 
 ### Kode
-- [ ] Ganti isi `DashboardContent` di `app/dashboard/page.tsx` (pertahankan `<Suspense>` & `requireProfile()`):
+- [x] Ganti isi `DashboardContent` di `app/dashboard/page.tsx` (pertahankan `<Suspense>` & `requireProfile()`):
   - lowongan aktif: `supabase.from("jobs").select("id", { count: "exact", head: true }).eq("company_id", companyId).eq("status", "open")`
   - total pelamar: `supabase.from("applications").select("id", { count: "exact", head: true })`
   - per status: query yang sama + `.eq("status", "applied" | "interview" | "accepted" | "rejected")` (jalankan paralel dengan `Promise.all`)
-- [ ] Boleh hapus kotak "Info sesi" kalau sudah tidak perlu.
+- [x] Boleh hapus kotak "Info sesi" kalau sudah tidak perlu.
 
 ### Deploy
 - [ ] Buat VM Ubuntu (usahakan region dekat Mumbai/Singapura). Ikuti **Langkah deploy VM** di bawah.
@@ -139,12 +139,13 @@ Dropdown sederhana tanpa tombol simpan: `<select name="status" defaultValue={app
 - [ ] Deploy ulang setelah semua PR di-merge ke `main`.
 
 ### Selesai kalau
-- [ ] PT Maju Jaya: lowongan aktif 2, total pelamar 5, applied 2, interview 1, accepted 1, rejected 1 (data seed).
+- [x] PT Maju Jaya: lowongan aktif 2, total pelamar 5, applied 2, interview 1, accepted 1, rejected 1 (data seed).
 - [ ] Aplikasi bisa dibuka dari HP/laptop lain lewat IP/domain VM.
 
 ### Laporan & video
-- [ ] Bab 3 (diagram arsitektur: Browser → Nginx → Next.js/PM2 di VM → Supabase) dan isi provider/region VM.
-- [ ] Bab 4.6, bab 8 (kesimpulan), screenshot no. 12.
+- [x] Bab 3 (diagram arsitektur: Browser → Nginx → Next.js/PM2 di VM → Supabase) — tinggal isi region/tipe instance VM AWS EC2.
+- [x] Bab 4.6, bab 8 (kesimpulan).
+- [ ] Screenshot no. 4, 5, 12 (setelah deploy).
 - [ ] Koordinasi video 10 menit (saran urutan: konsep SaaS & arsitektur → demo register/login → isolasi data 2 perusahaan → lowongan → lamaran publik → ganti status → dashboard → deployment).
 
 ---
@@ -197,3 +198,4 @@ Buka port 80 (dan 443 kalau pakai HTTPS) di firewall/security group VM.
 - **12 Des 2026** (Anggota 1): uji manual di browser lulus: login kedua akun demo, registrasi perusahaan baru (dashboard kosong), logout, `/dashboard` tanpa login diarahkan ke `/login`.
 - **13 Des 2026** (Anggota 3): form lamaran + upload CV ke Supabase Storage (bucket private `cvs`), daftar kandidat per lowongan & menu Pelamar, dropdown status, Bab 4.4, 4.5, 6. Build & lint lulus.
 - **12 Des 2026** (Anggota 2): CRUD lowongan, daftar dan detail publik, Bab 4.2–4.3, serta screenshot 7–9 selesai. Build produksi, lint, dan pengujian browser dengan dua akun demo lulus.
+- **13 Des 2026** (Anggota 4): implementasi dashboard statistik di `app/dashboard/page.tsx` (lowongan aktif, total pelamar, dan jumlah per status secara paralel), penulisan Bab 3 (diagram arsitektur + ERD), Bab 4.6, dan Bab 8 di `docs/laporan.md`. Build & lint lulus.
