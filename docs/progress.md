@@ -133,8 +133,8 @@ Dropdown sederhana tanpa tombol simpan: `<select name="status" defaultValue={app
 - [x] Boleh hapus kotak "Info sesi" kalau sudah tidak perlu.
 
 ### Deploy
-- [x] Buat VM Ubuntu (usahakan region dekat Mumbai/Singapura). Ikuti **Langkah deploy VM** di bawah.
-- [ ] Supabase → **Authentication → URL Configuration** → **Site URL** = `http://35.173.136.158`.
+- [x] Buat VM Ubuntu (`t3.micro`, AWS EC2 `us-east-1`). Ikuti **Langkah deploy VM** di bawah.
+- [x] Supabase → **Authentication → URL Configuration** → **Site URL** = `http://35.173.136.158/` (+ Redirect URLs `http://35.173.136.158/**`).
 - [x] Uji di VM: login demo (`admin@majujaya.test` & `admin@sinarabadi.test`), logout, halaman publik `/jobs`.
 - [x] Deploy ulang setelah semua PR di-merge ke `main`.
 
@@ -143,10 +143,9 @@ Dropdown sederhana tanpa tombol simpan: `<select name="status" defaultValue={app
 - [x] Aplikasi bisa dibuka dari HP/laptop lain lewat IP/domain VM (`http://35.173.136.158/`).
 
 ### Laporan & video
-- [x] Bab 3 (diagram arsitektur: Browser → Nginx → Next.js/PM2 di VM → Supabase) — tinggal isi region/tipe instance VM AWS EC2.
+- [x] Bab 3 (diagram arsitektur: Browser → Nginx → Next.js/PM2 di VM → Supabase + detail AWS EC2 `t3.micro` `us-east-1`).
 - [x] Bab 4.6, bab 8 (kesimpulan).
-- [x] Screenshot no. 4 (`dashboard-majujaya.png`) & no. 5 (`dashboard-sinarabadi.png`).
-- [ ] Screenshot no. 12 (`deploy.png` dengan address bar browser menampilkan `http://35.173.136.158/`).
+- [x] Screenshot no. 4 (`dashboard-majujaya.png`), no. 5 (`dashboard-sinarabadi.png`), dan no. 12 (`deploy.png`).
 - [ ] Koordinasi video 10 menit (saran urutan: konsep SaaS & arsitektur → demo register/login → isolasi data 2 perusahaan → lowongan → lamaran publik → ganti status → dashboard → deployment).
 
 ---

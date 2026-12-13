@@ -133,7 +133,7 @@ flowchart LR
 Penjelasan tiap lapisan arsitektur:
 
 - **Klien (Browser):** Pengguna HR mengakses area `/dashboard/...` yang terautentikasi, sedangkan kandidat publik mengakses daftar lowongan `/jobs` dan formulir lamaran `/jobs/[id]` tanpa login.
-- **Server Aplikasi — AWS EC2 (IaaS):** VM Ubuntu di AWS EC2 _(isi region & tipe instance VM, mis. `ap-southeast-1` Singapura / `t3.micro`)_ menjalankan:
+- **Server Aplikasi — AWS EC2 (IaaS):** VM Ubuntu di AWS EC2 (tipe instance `t3.micro`, region `us-east-1` N. Virginia, IP publik `35.173.136.158`) menjalankan:
   - **Nginx** sebagai *reverse proxy* yang menerima trafik publik di port 80/443 dan meneruskannya ke aplikasi di `localhost:3000`, dengan konfigurasi `client_max_body_size 5m;` agar unggahan CV PDF (maksimal 2 MB) tidak ditolak.
   - **PM2** sebagai *process manager* untuk menjaga proses Node.js tetap hidup, memulai ulang otomatis bila terjadi crash, dan aktif kembali saat VM di-reboot.
   - **Next.js 16 (App Router)** yang menangani rendering antarmuka, Server Actions, dan `proxy.ts` untuk menyegarkan sesi serta memproteksi seluruh route di bawah `/dashboard`.
@@ -321,6 +321,10 @@ Tampilan formulir: gambar 10 di Bab 5.
 ![Daftar kandidat per lowongan dengan dropdown status](screenshots/applications.png)
 
 *Gambar 11. Daftar kandidat lowongan Frontend Developer (PT Maju Jaya) dengan filter dan dropdown status.*
+
+![Aplikasi HireFlow Lite berjalan di VM AWS EC2](screenshots/deploy.png)
+
+*Gambar 12. Aplikasi HireFlow Lite berjalan di VM AWS EC2 (`t3.micro`) dan dapat diakses melalui IP publik `http://35.173.136.158/`.*
 
 ---
 
