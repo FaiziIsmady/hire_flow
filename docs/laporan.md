@@ -169,11 +169,35 @@ Calon pelamar dapat membuka `/jobs` melalui tautan **Lihat lowongan** di halaman
 
 Calon pelamar memilih **Lihat detail** untuk membaca deskripsi lengkap di `/jobs/[id]`. Jika HR menutup atau menghapus lowongan, halaman detail tersebut menampilkan pemberitahuan bahwa lowongan sudah tidak tersedia. Modul lamaran menggunakan halaman detail ini untuk menampilkan formulir pengajuan lamaran pada lowongan yang masih terbuka.
 
-### 4.4 Formulir Lamaran 📝 (Anggota 3)
-_Isi: kandidat mengisi nama, email, no. HP, link CV tanpa perlu akun. Lamaran otomatis masuk ke perusahaan pemilik lowongan dengan status Applied._
+### 4.4 Formulir Lamaran ✅ (Anggota 3)
 
-### 4.5 Daftar Kandidat & Status 📝 (Anggota 3)
-_Isi: HR melihat kandidat per lowongan dan mengubah status Applied → Interview → Accepted/Rejected lewat dropdown._
+**Tujuan:** kandidat dapat melamar tanpa membuat akun. **Pengguna:** kandidat (publik).
+
+1. Kandidat membuka detail lowongan Open di `/jobs/[id]`. Di bawah deskripsi terdapat formulir **Kirim lamaran**.
+2. Kandidat mengisi nama lengkap, email, no. HP (opsional), lalu memilih file CV berformat **PDF berukuran maksimal 2 MB**.
+3. Saat **Kirim lamaran** ditekan, Server Action `applyToJob` memvalidasi input. File diperiksa dari isinya (harus diawali tanda tangan `%PDF`), bukan hanya dari ekstensinya.
+4. CV diunggah ke **Supabase Storage** (bucket private `cvs`) dengan path `<id lowongan>/<uuid acak>.pdf`, lalu satu baris disimpan ke tabel `applications` dengan `cv_url` berisi path tersebut.
+5. Kandidat melihat pesan "Lamaran terkirim!". Bila input tidak valid, pesan kesalahan muncul dan isian nama/email/HP dipertahankan.
+
+**Aturan bisnis**
+
+- `company_id` lamaran disalin trigger dari lowongan dan status selalu **Applied**, sehingga kandidat tidak bisa memalsukan perusahaan tujuan atau status.
+- Lamaran dan unggahan CV hanya diterima untuk lowongan **Open**. Jika HR menutup lowongan saat kandidat mengisi formulir, muncul pesan "Lowongan sudah ditutup atau tidak tersedia lagi".
+- Bucket `cvs` bersifat **private**. Policy Storage mengizinkan pengunjung anonim hanya **mengunggah** ke folder lowongan Open; mereka tidak bisa membaca, menimpa, atau menghapus file. Bucket sendiri menolak file selain PDF dan file di atas 2 MB.
+
+Tampilan formulir: gambar 10 di Bab 5.
+
+### 4.5 Daftar Kandidat & Status ✅ (Anggota 3)
+
+**Tujuan:** HR melihat kandidat dan memproses lamaran. **Pengguna:** HR (wajib login).
+
+1. Dari menu **Lowongan**, HR memilih **Lihat pelamar** pada lowongan perusahaannya (juga tersedia di halaman detail lowongan). Halaman `/dashboard/jobs/[id]/applications` menampilkan tabel kandidat untuk lowongan itu: nama, email (bisa diklik untuk mengirim email), no. HP, tautan **Lihat CV**, tanggal melamar, dan status.
+2. Menu **Pelamar** (`/dashboard/applications`) menampilkan seluruh kandidat perusahaan dari semua lowongan, dengan kolom judul lowongan.
+3. Kedua halaman memiliki tab filter **Semua / Applied / Interview / Accepted / Rejected** beserta jumlah kandidat di tiap status.
+4. HR mengganti status lewat **dropdown** pada setiap baris. Perubahan langsung tersimpan tanpa tombol simpan (Server Action `updateApplicationStatus`); bila gagal, dropdown kembali ke nilai semula dan pesan kesalahan muncul. Alur yang umum: **Applied → Interview → Accepted / Rejected**. Semua pilihan tetap tersedia agar HR dapat mengoreksi kesalahan.
+5. **Lihat CV** membuka `/dashboard/applications/[id]/cv`. Server memeriksa lamaran tersebut milik perusahaan HR, membuat **signed URL** Supabase Storage yang berlaku 60 detik, lalu mengarahkan browser ke file PDF. Data seed lama yang berupa link (mis. Google Drive) langsung dibuka.
+
+**Aturan bisnis:** RLS tabel `applications` dan policy Storage memastikan HR hanya dapat membaca, mengubah status, dan membuka CV pelamar perusahaannya sendiri. Halaman pelamar untuk lowongan perusahaan lain menampilkan 404, meskipun lowongannya terlihat di katalog. Tampilan: gambar 11 di Bab 5.
 
 ### 4.6 Dashboard 📝 (Anggota 4)
 _Isi: jumlah lowongan aktif, jumlah pelamar, jumlah per status; angka hanya untuk perusahaan yang login._
@@ -211,9 +235,19 @@ _Isi: jumlah lowongan aktif, jumlah pelamar, jumlah per status; angka hanya untu
 
 *Gambar 9. Daftar lowongan terbuka yang dapat diakses tanpa login.*
 
+![Formulir lamaran pada detail lowongan publik](screenshots/apply-form.png)
+
+*Gambar 10. Formulir lamaran pada detail lowongan publik: nama, email, no. HP, dan upload CV (PDF).*
+
+![Daftar kandidat per lowongan dengan dropdown status](screenshots/applications.png)
+
+*Gambar 11. Daftar kandidat lowongan Frontend Developer (PT Maju Jaya) dengan filter dan dropdown status.*
+
 ---
 
-## 6. Pilihan Teknologi dan Alasannya 📝 TODO (Anggota 3, draf awal di bawah)
+## 6. Pilihan Teknologi dan Alasannya ✅ (Anggota 3)
+
+Pemilihan teknologi mengikuti tiga pertimbangan: (1) prototipe SaaS harus selesai dalam waktu singkat oleh tim 4 orang, (2) isolasi data antar-tenant harus kuat, dan (3) kelompok tetap menunjukkan pemanfaatan beberapa model layanan cloud: **IaaS** (VM untuk aplikasi), **BaaS/PaaS** (Supabase untuk basis data, autentikasi, dan penyimpanan file), dan hasil akhirnya berupa **SaaS**.
 
 | Teknologi | Peran | Alasan |
 | --- | --- | --- |
@@ -222,6 +256,7 @@ _Isi: jumlah lowongan aktif, jumlah pelamar, jumlah per status; angka hanya untu
 | **Supabase PostgreSQL** | Basis data relasional | Relasi company–job–application cocok dengan model relasional; PostgreSQL mendukung RLS untuk multi-tenant |
 | **Supabase Auth** | Autentikasi | Login email/password siap pakai, password di-hash, terintegrasi langsung dengan RLS lewat `auth.uid()` |
 | **Row Level Security** | Isolasi data tenant | Keamanan multi-tenant dijamin di tingkat basis data |
+| **Supabase Storage** | Penyimpanan file CV (object storage) | File disimpan di cloud object storage (di atas AWS S3), bukan di disk VM, sehingga VM tetap stateless dan mudah diganti/di-scale. Bucket private + policy berbasis RLS yang sama dengan tabel; akses file lewat signed URL berumur pendek |
 | **VM + Node.js + PM2 + Nginx** | Hosting aplikasi | Kontrol penuh atas server (IaaS); PM2 menjaga proses tetap hidup; Nginx sebagai reverse proxy & HTTPS |
 | **GitHub** | Version control & kolaborasi | Kerja paralel lewat branch dan pull request |
 
@@ -229,8 +264,11 @@ _Isi: jumlah lowongan aktif, jumlah pelamar, jumlah per status; angka hanya untu
 
 - **PostgreSQL di VM sendiri tanpa Supabase:** basis data saja mudah dipasang, tetapi autentikasi, API, dan integrasi RLS dengan identitas user harus dibangun sendiri. Tidak sebanding untuk tenggat prototipe.
 - **Supabase self-hosted (Docker) di VM:** kode aplikasi tidak perlu diubah, tetapi butuh VM minimal 4 GB RAM dan pengelolaan ±10 container. Cocok sebagai pengembangan selanjutnya bila ingin sepenuhnya private cloud.
-- **Firebase / MongoDB (NoSQL):** _(isi)_
-- **Vercel untuk hosting:** _(isi, mis. lebih praktis tetapi kelompok ingin menunjukkan pengelolaan server sendiri)_
+- **Firebase (Firestore + Firebase Storage) / MongoDB (NoSQL):** sama-sama menyediakan layanan terkelola, tetapi data HireFlow sangat relasional (company → job → application) dan butuh relasi, constraint, serta agregasi (jumlah pelamar per status). Di NoSQL hal ini harus diduplikasi atau dihitung di aplikasi. Aturan keamanan Firebase juga ditulis dalam bahasa khusus, sedangkan RLS memakai SQL standar yang bisa diuji langsung di PostgreSQL.
+- **Menyimpan CV di disk VM (folder `uploads/`):** paling sederhana, tetapi file hilang bila VM diganti, tidak ikut ter-backup bersama basis data, dan menyulitkan scaling ke lebih dari satu VM. Hak akses file juga harus ditulis sendiri.
+- **AWS S3 / Google Cloud Storage langsung:** kemampuan setara (Supabase Storage sendiri berjalan di atas S3), tetapi butuh akun dan kredensial IAM terpisah, serta aturan akses yang tidak terhubung dengan identitas login Supabase. Supabase Storage cukup dengan satu project dan memakai `auth.uid()`/`get_my_company_id()` yang sama.
+- **Link CV (Google Drive) yang ditempel kandidat:** tidak perlu storage, tetapi link sering tidak bisa diakses (izin berbagi), bisa diubah/dihapus kandidat, dan tidak memenuhi kebutuhan "upload CV ke cloud storage". Data seed lama berupa link tetap didukung.
+- **Vercel untuk hosting:** lebih praktis (deploy otomatis dari GitHub), tetapi kelompok ingin menunjukkan pengelolaan server sendiri (IaaS): instalasi runtime, process manager, reverse proxy, dan firewall. Karena aplikasi tidak menyimpan file di VM, aplikasi tetap bisa dipindah ke Vercel kapan saja tanpa mengubah kode.
 
 ---
 
@@ -263,6 +301,16 @@ Pengujian awal CRUD dilakukan melalui Chrome pada build produksi lokal yang terh
 
 Migrasi katalog lintas perusahaan diuji di PostgreSQL lokal menggunakan skema proyek dan dua akun perusahaan. Kedua akun dapat membaca seluruh lowongan, termasuk Closed. Percobaan untuk membuat lowongan atas nama perusahaan lain atau mengubah dan menghapus lowongan perusahaan lain ditolak. Akses lamaran tetap mengikuti perusahaan masing-masing.
 
+### 7.2 Pengujian Modul Lamaran (Anggota 3)
+
+| Skenario | Hasil yang diharapkan | Hasil |
+| --- | --- | --- |
+| Pengunjung tanpa login mengirim lamaran dengan CV PDF ke lowongan Open | Pesan "Lamaran terkirim!", file masuk bucket `cvs`, pelamar muncul di HR perusahaan pemilik dengan status Applied | ⬜ |
+| Mengirim file bukan PDF / PDF di atas 2 MB | Ditolak dengan pesan kesalahan, isian lain tetap terisi | ⬜ |
+| HR perusahaan lain membuka daftar pelamar & link CV lowongan tersebut | Halaman 404 / CV tidak dapat dibuka | ⬜ |
+| HR mengganti status lewat dropdown lalu memuat ulang halaman | Status baru tetap tersimpan | ⬜ |
+| Pengunjung anonim membaca file di bucket `cvs` lewat API | Ditolak (bucket private, tidak ada policy select untuk anon) | ⬜ |
+
 ---
 
 ## 8. Kesimpulan 📝 TODO (Anggota 4 atau siapa pun yang selesai duluan)
@@ -275,5 +323,5 @@ _Isi 1–2 paragraf: HireFlow Lite berhasil menerapkan model SaaS multi-tenant d
 | --- | --- |
 | 1 | Autentikasi, multi-tenant (RLS), skema basis data, seed data, helper, dokumentasi tim; laporan bab 1, 2, 4.1, 7 |
 | 2 | CRUD lowongan, halaman publik; laporan bab 4 |
-| 3 | Form lamaran, daftar kandidat & status; laporan bab 6 |
+| 3 | Form lamaran + upload CV ke Supabase Storage, daftar kandidat per lowongan & semua pelamar, ganti status lewat dropdown; laporan bab 4.4, 4.5, 6, 7.2 |
 | 4 | Dashboard, deployment VM; laporan bab 3; koordinator video |

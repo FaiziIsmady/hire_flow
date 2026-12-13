@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { FormAlert } from "@/components/form";
 import { isJobId, jobDate } from "@/lib/jobs";
 import { openJobs, type PublicJob } from "../queries";
+import { ApplyForm } from "./apply-form";
 
 export const metadata = { title: "Detail Lowongan | HireFlow Lite" };
 
@@ -47,7 +48,7 @@ async function JobDetails({ params }: Pick<PublicJobProps, "params">) {
           {job.description || "Deskripsi belum tersedia."}
         </p>
       </div>
-      <p className="mt-6 rounded-lg bg-zinc-50 p-4 text-sm text-zinc-600">Formulir lamaran online belum tersedia.</p>
+      <ApplyForm jobId={job.id} />
     </article>
   );
 }
